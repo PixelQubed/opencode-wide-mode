@@ -184,7 +184,8 @@ function settingsRules(rule: Rule, pages: Pages, cards?: number): string[] {
 }
 
 function pagesCss(config: Config): string[] {
-  // The host's desktop layout ends at 767px, where it replaces the sidebar with a menu and lets the content fill the width.
+  // Below 1024px the host fits the settings page to the window itself (a menu instead of the sidebar under 768px, the sidebar
+  // stacked above the content under 816px), so these rules start there and leave the host's own layout alone.
   const inner: string[] = []
 
   const host = resolveRegion(config, "settings")

@@ -1,6 +1,6 @@
 # Qualification record
 
-Candidate `0.1.0-rc.1`, OpenCode Desktop 2.4.5 (Windows 11), isolated profile under `.qualification/` (own config, data, ports 29031 and 29033). The live OpenCode configuration was not touched. Real Desktop windows were driven, measured and captured with the development-only harness in `tools/qa-harness` (never published).
+Release `1.0.0` (candidate `0.1.0-rc.1` until qualified), OpenCode Desktop 2.4.5 (Windows 11), isolated profile under `.qualification/` (own config, data, ports 29031 and 29033). The live OpenCode configuration was not touched. Real Desktop windows were driven, measured and captured with the development-only harness in `tools/qa-harness` (never published).
 
 Widths are CSS pixels. "Column" is the conversation column's content width.
 

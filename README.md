@@ -2,7 +2,7 @@
 
 A layout enhancement for OpenCode V2 Desktop. It lets the conversation, composer, code and tool output, settings pages, plugin pages, dialogs and the project view use the screen you have, instead of a fixed 744px column. It keeps OpenCode's own look; it is not a theme.
 
-Release candidate `0.1.0-rc.1`. Tested on OpenCode Desktop 2.4.5. See [docs/qualification.md](docs/qualification.md) for what has and has not been checked.
+Version 1.0.0. Tested on OpenCode Desktop 2.4.5 on Windows and built and checked on Linux. The Desktop GUI plugin API it uses is experimental, so a later OpenCode release can need a later Wide Mode. See [docs/qualification.md](docs/qualification.md) for what has and has not been checked.
 
 ![The conversation without Wide Mode in a 744px column, and with Wide Mode using the width of a 2560px window](docs/images/conversation-wide.png)
 
@@ -32,9 +32,15 @@ A plugin's settings page is widened only when it says it copes with width, by ca
 - [examples/card-gallery](examples/card-gallery): a small working page that supports it.
 - [docs/contract.md](docs/contract.md): the reference.
 
-## Install (candidate)
+## Install
 
-Not published. Add the folder to a configuration with a `file:///` entry in `plugins`.
+Add the package to `plugins` in your OpenCode configuration:
+
+```json
+{ "plugins": ["@pixelqubed/opencode-wide-mode"] }
+```
+
+Then open Settings › Wide Mode. To try a checkout instead, use a `file:///` entry that points at the folder.
 
 ## Development
 

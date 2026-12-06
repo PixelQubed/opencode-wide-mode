@@ -163,13 +163,25 @@ function sanitiseRule(input: unknown, fallback: Rule): Rule {
   }
 }
 
+/** The ids a plugin page may be given an override under: plain characters only, and never a name that means something to an object. */
+const PLUGIN_ID = /^[A-Za-z0-9._:@/-]{1,120}$/
+const RESERVED_IDS = new Set(["__proto__", "constructor", "prototype"])
+export function isPluginId(id: string): boolean {
+  return PLUGIN_ID.test(id) && !RESERVED_IDS.has(id)
+}
+
+/** A plugin page's own override, if one was set for exactly this id (an inherited property such as `toString` is not one). */
+export function pluginOverride(config: Config, id: string): Override | undefined {
+  return Object.hasOwn(config.plugins, id) ? config.plugins[id] : undefined
+}
+
 function sanitiseMap(input: unknown, allowed?: (key: string) => boolean): Record<string, Override> {
   const out: Record<string, Override> = {}
   if (typeof input !== "object" || input === null) return out
   for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
     if (allowed && !allowed(key)) continue
     // Ids become part of a CSS attribute selector; the generator also escapes them, but an odd id is refused here.
-    if (!/^[A-Za-z0-9._:@/-]{1,120}$/.test(key)) continue
+    if (!isPluginId(key)) continue
     const override = sanitiseOverride(value)
     if (override) out[key] = override
   }
@@ -223,7 +235,7 @@ export function resolveRegion(config: Config, id: RegionId): Rule | undefined {
  */
 export function resolvePlugin(config: Config, pluginId: string): Rule | undefined {
   const region = config.regions.plugins
-  const own = config.plugins[pluginId]
+  const own = pluginOverride(config, pluginId)
   if (own?.enabled === false) return undefined
   if (region?.enabled === false && own?.enabled !== true) return undefined
   return layer(layer(config.global, region), own)
