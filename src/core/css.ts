@@ -161,7 +161,14 @@ function selectorsFor(pages: Pages): { frame: string; content: string } {
   return { frame: frames.join(",\n"), content: contents.join(",\n") }
 }
 
-function settingsRules(rule: Rule, pages: Pages): string[] {
+/**
+ * The documented custom property a plugin's card grid may read: `minmax(min(100%, var(--wide-mode-card-min, 250px)), 1fr)`.
+ * Set on the content column of plugin pages only, so a page that does not read it, and every page of the app itself, is
+ * unchanged (see docs/contract.md).
+ */
+export const CARD_PROPERTY = "--wide-mode-card-min"
+
+function settingsRules(rule: Rule, pages: Pages, cards?: number): string[] {
   const width = settingsWidth(rule)
   if (!width) return []
   const gutter = Math.max(NATIVE.settingsGutter, rule.margin)
@@ -171,7 +178,8 @@ function settingsRules(rule: Rule, pages: Pages): string[] {
     // instead, so the column can take any width and the gutter is the least space kept at the sides.
     block(frame, `  padding-inline: ${gutter}px;
   justify-content: center;`),
-    block(content, `  max-width: ${width};`),
+    block(content, `  max-width: ${width};${cards === undefined ? "" : `
+  ${CARD_PROPERTY}: ${cards}px;`}`),
   ]
 }
 
@@ -194,6 +202,7 @@ function pagesCss(config: Config): string[] {
         config.pluginScope === "all"
           ? { except: [...SELECTORS.hostPages, SELECTORS.extensionsPage] }
           : { marker: true, panels: SELECTORS.knownPlugins },
+        config.cards,
       ),
     )
   }
@@ -201,7 +210,7 @@ function pagesCss(config: Config): string[] {
   // A plugin's own override, by the id of its settings page. Later in the sheet than the groups above, so it wins.
   for (const id of Object.keys(config.plugins)) {
     const rule = resolvePlugin(config, id)
-    if (rule) inner.push(...settingsRules(rule, { panels: [id] }))
+    if (rule) inner.push(...settingsRules(rule, { panels: [id] }, config.cards))
   }
 
   return inner.length ? [`@media (width >= 768px) {\n${inner.map(indent).join("\n")}\n}`] : []

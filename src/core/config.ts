@@ -43,6 +43,8 @@ export interface Config {
   readonly regions: Readonly<Record<string, Override>>
   /** Which plugin pages the `plugins` region reaches: those that opted in, or every plugin page. */
   readonly pluginScope: "optin" | "all"
+  /** The least width of a card in the card grids of plugin pages that use the Wide Mode card size, in CSS pixels. */
+  readonly cards: number
   /** Explicit overrides by the `SettingsPage` id of a plugin. */
   readonly plugins: Readonly<Record<string, Override>>
 }
@@ -52,7 +54,15 @@ export const LIMITS = {
   max: { min: 320, max: 8000 },
   margin: { min: 0, max: 400 },
   measure: { min: 40, max: 200 },
+  cards: { min: 200, max: 600 },
 } as const
+
+/**
+ * A card is never narrower on a wide page than on the app's own page. The Extension Manager's grid has two columns of about
+ * 358px in the app's 728px column, and its own minimum is 250px, which on a wide page would pack in eight cards of 254px.
+ * 380px keeps them a little larger than native: five columns of about 420px at 2126px, three at 1300px.
+ */
+export const DEFAULT_CARDS = 380
 
 export const DEFAULT_RULE: Rule = { mode: "adaptive", value: 80, margin: 24 }
 // Off by default: conversation text follows the width of the column like everything else. A limit on the length of a line
@@ -66,6 +76,7 @@ export const DEFAULT_CONFIG: Config = {
   prose: DEFAULT_PROSE,
   regions: {},
   pluginScope: "optin",
+  cards: DEFAULT_CARDS,
   plugins: {},
 }
 
@@ -182,6 +193,7 @@ export function sanitise(input: unknown): Config {
     },
     regions: sanitiseMap(raw.regions, (key) => regionInfo(key) !== undefined),
     pluginScope: raw.pluginScope === "all" ? "all" : "optin",
+    cards: finite(raw.cards) ? clamp(raw.cards, LIMITS.cards.min, LIMITS.cards.max) : DEFAULT_CARDS,
     plugins: sanitiseMap(raw.plugins),
   }
 }

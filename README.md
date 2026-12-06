@@ -20,7 +20,7 @@ Settings › Wide Mode. Command palette: "Toggle Wide Mode" and "Open Wide Mode 
 
 ## Other plugins
 
-Plugin pages are widened only when they say they cope with width (the `data-wide-mode` attribute) or are known to. See [docs/contract.md](docs/contract.md). The Extension Manager's Installed and Discover grids add columns automatically; see [docs/extension-manager-integration.md](docs/extension-manager-integration.md) for one defect that wide pages expose in its Discover list.
+Plugin pages are widened only when they say they cope with width (the `data-wide-mode` attribute) or are known to. See [docs/contract.md](docs/contract.md). The Extension Manager's Installed and Discover grids add columns automatically; Plugin pages can read a card size from Wide Mode (`--wide-mode-card-min`, see the contract); [docs/extension-manager-integration.md](docs/extension-manager-integration.md) records the two Extension Manager defects that wide pages exposed and their fixes.
 
 ## Install (candidate)
 

@@ -23,6 +23,21 @@ When the attribute is present and Wide Mode is on for plugin pages, the page's s
 - Keep tables and code scrollable inside their own block (`overflow: auto`).
 - Everything keeps working at the app's own width; below 768px the app uses its narrow layout and Wide Mode adds nothing.
 
+## Card size: `--wide-mode-card-min`
+
+On the content column of a plugin page that Wide Mode widens, Wide Mode sets `--wide-mode-card-min` to the owner's card size (default `380px`, 200 to 600px). A plugin whose page shows items as a grid of cards may read it:
+
+```css
+.cards {
+  display: grid;
+  gap: 12px;
+  /* Never so large that two columns stop fitting; 250px is your own minimum without Wide Mode. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, min(var(--wide-mode-card-min, 250px), max(250px, calc((100% - 12px) / 2)))), 1fr));
+}
+```
+
+Without Wide Mode the property is unset and the fallback applies. It is set only on widened plugin pages, never on the app's own pages. If you work out the column count in code, read the property with `getComputedStyle(grid).getPropertyValue("--wide-mode-card-min")` and apply the same cap.
+
 ## What Wide Mode changes on a page that opts in
 
 Only the two host elements that carry the width: `.settings-screen > .settings` gets `padding-inline` and `justify-content: center`, and `.settings-screen > .settings > .settings-content` gets `max-width`. Both rules are inside `@media (width >= 768px)` and match only through `:has()` on the page's own tab panel (`[id$="-content-<your SettingsPage id>"]`) or on `[data-wide-mode]`.

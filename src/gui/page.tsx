@@ -335,6 +335,17 @@ function PluginPages(props: { ctx: Context; config: Accessor<Config>; save: (nex
           onChange={(pluginScope) => props.save({ ...props.config(), pluginScope })}
         />
       </ui.SettingsRow>
+      <ui.SettingsRow title={t("plugins.cards")} description={t("plugins.cardsHint")}>
+        <NumberField
+          ctx={props.ctx}
+          label={t("plugins.cards")}
+          value={props.config().cards}
+          min={LIMITS.cards.min}
+          max={LIMITS.cards.max}
+          unit="px"
+          onCommit={(cards) => props.save({ ...props.config(), cards })}
+        />
+      </ui.SettingsRow>
       <ui.SettingsRow title={t("plugins.overrides")} description={t("plugins.overridesHint")}>
         <div class="wm-controls">
           <ui.TextInput

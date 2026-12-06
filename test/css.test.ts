@@ -9,6 +9,30 @@ describe("buildCss", () => {
     expect(buildCss(config({ enabled: false }))).toBe("")
   })
 
+  test("plugin pages get the card size, and no other page does", () => {
+    const css = buildCss(config())
+    // The one place the property is written: the content column of the plugin pages (opt-in marker and known pages).
+    const rules = [...css.matchAll(/([^{}]*)\{[^{}]*--wide-mode-card-min: (\d+)px;[^{}]*\}/g)]
+    expect(rules.length).toBe(1)
+    expect(rules[0]![2]).toBe("380")
+    // Its selector is the plugin pages' content column: the opt-in marker and the known pages, not the app's own pages.
+    expect(rules[0]![1]).toContain("[data-wide-mode]")
+    expect(rules[0]![1]).toContain("extension-manager")
+    expect(rules[0]![1]).not.toContain("-content-general")
+    expect(rules[0]![1]).not.toContain("-content-extensions")
+    expect(buildCss(config({ cards: 450 }))).toContain("--wide-mode-card-min: 450px;")
+    // A plugin's own override carries it too; a native plugin page carries nothing.
+    expect(buildCss(withPlugin(config(), "acme", { mode: "max", value: 1000 }))).toContain('[id$="-content-acme"]')
+    expect(buildCss(config({ regions: { plugins: { mode: "native" } } }))).not.toContain("--wide-mode-card-min")
+  })
+
+  test("the card size is kept within its range", () => {
+    expect(sanitise({ cards: 5 }).cards).toBe(200)
+    expect(sanitise({ cards: 5000 }).cards).toBe(600)
+    expect(sanitise({ cards: "wide" }).cards).toBe(380)
+    expect(sanitise({}).cards).toBe(380)
+  })
+
   test("an all-native config adds nothing", () => {
     expect(buildCss(config({ global: { mode: "native", value: 80, margin: 24 } }))).toBe("")
   })

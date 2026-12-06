@@ -102,6 +102,8 @@ const en = {
   "plugins.scope.all": "All plugin pages",
   "plugins.scopeHint": "A page supports it by carrying the data-wide-mode attribute (see the contract), or by being listed as known to work.",
   "plugins.known": "Known to work: {{names}}.",
+  "plugins.cards": "Card size in grids",
+  "plugins.cardsHint": "The least width of a card where a plugin page shows its items as a grid. Larger gives bigger cards and fewer columns. It reaches only pages that are widened and that read the --wide-mode-card-min property (the Plugin manager does).",
   "plugins.overrides": "Per-plugin widths",
   "plugins.overridesHint": "Overrides one plugin's page by its settings page id, which is the id the plugin's own tab uses.",
   "plugins.add": "Add a plugin",

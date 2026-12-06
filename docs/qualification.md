@@ -16,14 +16,14 @@ Widths are CSS pixels. "Column" is the conversation column's content width.
 | Settings pages | General, Extensions, Plugin manager and Wide Mode pages are 2126px at 3072px against 728px native, centred with the sidebar |
 | Home | Grid 2200, 2035, 1523, 1056 and 884px at 3072, 2560, 1920, 1280 and 900px |
 | Dialogs | Large dialog 1025px at a 1282px window (80%) against 680px native |
-| Extension Manager | Discover grid shows 8 columns at 3072px. Defect in that plugin, not in Wide Mode: see [extension-manager-integration.md](extension-manager-integration.md) |
+| Extension Manager | Discover grid: 5 columns of 414px at 3072px (native: 2 of about 358px). Two defects found and fixed in that plugin, see [extension-manager-integration.md](extension-manager-integration.md): holes at the end of every chunk (8 columns gave 8 + 4), and cards narrower on a wide page (254px). After the fix no chunk ended in a short row at 3072, 2560, 2100, 1920, 1600, 1280 and 900px |
 | Live changes | Switching the default mode and typing a margin applied at once; an out-of-range value is marked invalid and not applied |
 | Persistence | The saved settings survived a Desktop restart |
 | Reset | "Reset everything" (two clicks) restored the defaults |
 | Off | The Wide Mode switch removes the generated stylesheet and the settings column returns to 728px; on restores it |
 | Removal | With the plugin removed from the profile: no `wide-mode` styles, no `data-wide-mode` attributes, no settings tab, settings column 728px, prose 696px (native) |
 
-Unit tests: 34 pass (`bun test`), `tsc --noEmit` clean, `vite build` clean. A parity test checks the preview's arithmetic against the generated CSS.
+Unit tests: 36 pass (Extension Manager: 271 pass) (`bun test`), `tsc --noEmit` clean, `vite build` clean. A parity test checks the preview's arithmetic against the generated CSS.
 
 ## Not verified
 
@@ -41,4 +41,5 @@ Unit tests: 34 pass (`bun test`), `tsc --noEmit` clean, `vite build` clean. A pa
 
 1. Prose line limit: the first design held paragraphs to 90 characters. The owner asked that conversation text follow the wide-mode system, so it is off by default and the limit is an option (Readable text).
 2. Native floor in narrow containers (fixed).
-3. The Extension Manager Discover grid leaves holes at 5, 7 and 8 or more columns (open; needs a change in that repository).
+3. The Extension Manager Discover grid left holes at 5, 7 and 8 or more columns (fixed in that repository, commit `9583757` on its `feat/discover-infinite-scroll` branch).
+4. Cards were narrower on a wide page than in the app's own column. Wide Mode now sets a card size (`--wide-mode-card-min`, 380px by default) that the Extension Manager's grid reads; a card size can never take columns from a page that was not made wider (at 1280px the page keeps two columns).
