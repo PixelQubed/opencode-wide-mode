@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+No change to the behaviour or the GUI bundle. The release guide is rewritten for publishing by hand, because npm trusted
+publishing is not verified yet, and the tarball command now names the file with `./` so npm does not read it as a GitHub
+shorthand.
+
 ## 1.0.0 (6 December 2026)
 
 First release. It was a release candidate, 0.1.0-rc.1, until its qualification was complete.
