@@ -32,7 +32,7 @@ Either of these then works:
 1. Publish the verified tarball once by hand, then configure trusted publishing for `PixelQubed/opencode-wide-mode`, workflow `publish.yml`, environment `npm-publish`, and use the workflow from then on:
 
    ```powershell
-   npm publish release/pixelqubed-opencode-wide-mode-1.0.0.tgz --access public --ignore-scripts
+   npm publish ./release/pixelqubed-opencode-wide-mode-1.0.0.tgz --access public --ignore-scripts
    ```
 
 2. Configure the trusted publisher first if npm allows it for a package that does not exist yet, then run the workflow:
