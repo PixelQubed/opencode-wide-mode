@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { DEFAULT_CONFIG, parse, resolvePlugin, resolveRegion, sanitise, serialise, withRegion } from "../src/core/config"
+import { DEFAULT_CONFIG, isPluginId, parse, pluginOverride, resolvePlugin, resolveRegion, sanitise, serialise, withRegion } from "../src/core/config"
 
 describe("config", () => {
   test("damaged storage reads as the defaults", () => {
@@ -41,5 +41,20 @@ describe("config", () => {
     const p = sanitise({ regions: { plugins: { mode: "max", value: 1000 } }, plugins: { acme: { margin: 80 } } })
     expect(resolvePlugin(p, "acme")).toEqual({ mode: "max", value: 1000, margin: 80 })
     expect(resolvePlugin(p, "other")).toEqual({ mode: "max", value: 1000, margin: 24 })
+  })
+})
+
+describe("plugin ids", () => {
+  test("names that mean something to an object are refused, and inherited properties are not overrides", () => {
+    const stored = JSON.parse('{"plugins":{"__proto__":{"enabled":true},"constructor":{"mode":"max","value":900},"ok":{"enabled":true}}}')
+    const c = sanitise(stored)
+    expect(Object.keys(c.plugins)).toEqual(["ok"])
+    expect(Object.getPrototypeOf(c.plugins)).toBe(Object.prototype)
+    expect(isPluginId("toString")).toBe(true)
+    expect(pluginOverride(c, "toString")).toBeUndefined()
+    expect(resolvePlugin(c, "toString")).toEqual(resolvePlugin(DEFAULT_CONFIG, "toString"))
+    expect(isPluginId("__proto__")).toBe(false)
+    expect(isPluginId('a"]{x:y}')).toBe(false)
+    expect(isPluginId("a".repeat(121))).toBe(false)
   })
 })

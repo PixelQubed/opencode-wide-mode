@@ -17,8 +17,10 @@ import {
   type RegionInfo,
   type Rule,
   defaultValue,
+  isPluginId,
   layer,
   patchOverride,
+  pluginOverride,
   resolvePlugin,
   resolveRegion,
   valueRange,
@@ -302,14 +304,14 @@ function PluginPages(props: { ctx: Context; config: Accessor<Config>; save: (nex
   const ui = props.ctx.ui
   const t = props.ctx.t as unknown as Translate
   const [draft, setDraft] = createSignal("")
-  const idValid = (value: string) => /^[A-Za-z0-9._:@/-]{1,120}$/.test(value.trim())
+  const idValid = (value: string) => isPluginId(value.trim())
   const ids = () => Object.keys(props.config().plugins)
   const base = () => layer(props.config().global, props.config().regions.plugins)
   const info = REGIONS.find((region) => region.id === "plugins")!
 
   function add() {
     const id = draft().trim()
-    if (!idValid(id) || props.config().plugins[id]) return
+    if (!idValid(id) || pluginOverride(props.config(), id)) return
     // An empty override would be dropped as nothing; this one says the page is switched on, which is what adding means.
     props.save(withPlugin(props.config(), id, { enabled: true }))
     setDraft("")
@@ -367,12 +369,12 @@ function PluginPages(props: { ctx: Context; config: Accessor<Config>; save: (nex
           <RuleRow
             ctx={props.ctx}
             title={id}
-            override={props.config().plugins[id]}
+            override={pluginOverride(props.config(), id)}
             base={base()}
             info={info}
             on={resolvePlugin(props.config(), id) !== undefined}
             onEnabled={(on) => {
-              const current = props.config().plugins[id]
+              const current = pluginOverride(props.config(), id)
               const next: { -readonly [K in keyof Override]: Override[K] } = { ...current }
               if (on) next.enabled = true
               else next.enabled = false

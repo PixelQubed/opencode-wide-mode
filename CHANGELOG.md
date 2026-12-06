@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0-rc.1 (unreleased)
+## 1.0.0 (6 December 2026)
 
-First release candidate.
+First release. It was a release candidate, 0.1.0-rc.1, until its qualification was complete.
 
 - Width rules for twelve regions with a global default, per-region overrides, per-plugin page overrides, margins, reset and live application.
 - Conversation text, code, tables, diffs and tool output follow the column; a line-length limit for running text is optional and off by default.
@@ -13,3 +13,5 @@ First release candidate.
 - A preview drawn from where each region really sits: every region centred in the space the app gives it, the same width always the same length, an open side panel drawn beside the conversation (the app holds the pane between 400 and 2728px), the settings sidebar drawn beside the settings column, and the app's own width drawn dashed over the width chosen. Compared with the real window; see docs/qualification.md.
 - Settings rules start at a 1024px window; below it the app lays the page out itself and Wide Mode changes nothing.
 - docs/plugin-developers.md, a guide to supporting Wide Mode with screenshots and a checklist, and examples/card-gallery, a working page that supports it.
+- Plugin ids in the per-plugin list refuse names that mean something to an object (`__proto__`, `constructor`, `prototype`), and an inherited property such as `toString` is never read as an override.
+- A stylesheet test feeds damaged and hostile stored values through the generator and checks that none of them reaches the output.

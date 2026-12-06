@@ -1,0 +1,50 @@
+name: CI
+
+# Checks every pull request and every push to main on Linux, with no secrets and read-only rights. Publishing is a
+# separate, manual workflow (publish.yml).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+          no-cache: true
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Typecheck, test and build
+        run: bun run check
+
+      - name: Committed GUI bundle reproduced
+        run: git diff --exit-code --stat -- dist/
+
+      - name: Dependency audit
+        run: npm audit --audit-level=low

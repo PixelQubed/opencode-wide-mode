@@ -1,6 +1,6 @@
 {
   "name": "@pixelqubed/opencode-wide-mode",
-  "version": "0.1.0-rc.1",
+  "version": "1.0.0",
   "description": "Wide Mode for OpenCode V2 Desktop: let the conversation, composer, code, tool output, settings, plugin pages, dialogs and project views use the screen you have. Per-region width controls, readable prose and a CSS contract other plugins can opt into.",
   "author": "PixelQubed",
   "license": "MIT",
