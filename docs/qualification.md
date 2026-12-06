@@ -23,7 +23,16 @@ Widths are CSS pixels. "Column" is the conversation column's content width.
 | Off | The Wide Mode switch removes the generated stylesheet and the settings column returns to 728px; on restores it |
 | Removal | With the plugin removed from the profile: no `wide-mode` styles, no `data-wide-mode` attributes, no settings tab, settings column 728px, prose 696px (native) |
 
-Unit tests: 41 pass (`bun test`), `tsc --noEmit` clean, `vite build` clean. A parity test checks the preview's arithmetic against the generated CSS.
+Unit tests: 47 pass (`bun test`), `tsc --noEmit` clean, `vite build` clean. A parity test checks the preview's arithmetic against the generated CSS.
+
+## Release checks for 1.0.0 (6 December 2026)
+
+| Check | Evidence |
+| --- | --- |
+| Dependency audit | `npm audit` finds 0 vulnerabilities in the whole tree and in production; the package has no runtime dependencies (`npm ls --omit=dev` is empty). 290 packages have verified registry signatures. Without the four `overrides` in `package.json` the audit finds 17 (13 moderate, 1 high, 3 critical, all in the development tree), so they stay. |
+| Code audit | Read all of `src/`. One defect class fixed: a stored plugin id such as `__proto__` could set the prototype of the overrides map and an id such as `toString` was read as an inherited override; ids are now refused or looked up as own properties, with tests. A stale comment about the settings breakpoint was corrected. Tests were added for host support and selector escaping, and a test feeds damaged and hostile stored values through the generator and checks that none of them reaches the stylesheet. The stylesheet is built only from constants and clamped numbers. |
+| Linux | GitHub Actions run [47667895285](https://github.com/PixelQubed/opencode-wide-mode/actions/runs/47667895285) on `cc2cfaf` (`ubuntu-latest`, Node 24, npm 11.21.3, Bun 1.3.14): `npm ci --ignore-scripts` installed 289 packages, esbuild 0.28.2 ran as `linux x64`, 47 tests passed, typecheck and build passed, the build reproduced the committed bundle byte for byte, the production audit found 0, and `verify-pack` accepted the 21-file tarball. Its SHA-256, `38a995d0c20398ae386b13f3934ee3b7182bb9897568dd8fa25bee75a31b96d4`, equals the Windows pack of the same commit. |
+| Packed install | The tarball was installed with `npm install` into an empty directory (1 package, no dependencies), and the isolated Desktop was pointed at that installed copy: the plugin loaded, its stylesheet and its Settings tab appeared, and the settings column matched the preview at 1280, 2560 and 3440px. |
 
 ## The preview against the real window
 
@@ -54,7 +63,6 @@ Not verified: the preview with a non-default configuration (the model and the CS
 | Keyboard-only use and screen reader behaviour of the settings page | Not tested. The page uses the host's own controls with accessible names |
 | Several windows open together (store sync) | Not tested |
 | Settings pages below 1024px | Probed at 700 to 1023px: the app's layout is unchanged by Wide Mode there (sidebar and column positions equal with the stylesheet disabled at 900, 1000 and 1023px); not exercised with a plugin page |
-| Installation from the packed tarball on a clean profile | Not done |
 | Versions other than 2.4.5 | Not tested; the compatibility table marks 2.4.4 to 2.4.5 as checked and applies on other 2.x versions without claiming them |
 
 ## Findings
