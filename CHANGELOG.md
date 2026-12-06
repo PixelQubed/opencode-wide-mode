@@ -8,5 +8,8 @@ First release candidate.
 - Conversation text, code, tables, diffs and tool output follow the column; a line-length limit for running text is optional and off by default.
 - Message bubbles keep the app's 82% share and lose its 64-character limit when the column is widened.
 - Growing modes never go below the app's own width in a narrow container.
-- Card size for plugin grids (`--wide-mode-card-min`, 380px by default), read by the Extension Manager's grid.
-- Plugin pages are widened by opt-in (`data-wide-mode`) or by a known list; the Extension Manager is on the list.
+- Card size for plugin grids (`--wide-mode-card-min`, 380px by default), for plugin pages that show their items as a grid of cards.
+- Plugin pages are widened only by opt-in (`data-wide-mode`); every plugin is treated the same.
+- A preview drawn from where each region really sits: every region centred in the space the app gives it, the same width always the same length, an open side panel drawn beside the conversation (the app holds the pane between 400 and 2728px), the settings sidebar drawn beside the settings column, and the app's own width drawn dashed over the width chosen. Compared with the real window; see docs/qualification.md.
+- Settings rules start at a 1024px window; below it the app lays the page out itself and Wide Mode changes nothing.
+- docs/plugin-developers.md, a guide to supporting Wide Mode with screenshots and a checklist, and examples/card-gallery, a working page that supports it.

@@ -6,7 +6,7 @@
 | M1 | Config model, host compatibility table, CSS generator, unit tests | Done (36 tests) |
 | M2 | Settings page with live application, preview, per-region and per-plugin rules, reset | Done |
 | M3 | Qualification in the isolated Desktop (see [qualification.md](qualification.md)) | Partly done; see the open items there |
-| M3b | Card size for plugin grids; Extension Manager fixes (chunk rows, card size) | Done and committed in both repositories (not pushed) |
+| M3b | Card size for plugin grids; opt-in only for plugin pages | Done and committed (not pushed) |
 | M4 | Release candidate: README, changelog, packed install check, owner review | README and changelog written; install check not done |
 | M5 | Publication | Not started; needs owner approval |
 

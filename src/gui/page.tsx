@@ -25,8 +25,8 @@ import {
   withPlugin,
   withRegion,
 } from "../core/config"
-import { NATIVE, SELECTORS, type Support } from "../core/host"
-import { columnWidth, dialogWidth, settingsColumn } from "../core/measure"
+import type { Support } from "../core/host"
+import { previewLayout, type PreviewRow } from "../core/measure"
 
 type Translate = (key: string, values?: Record<string, string | number>) => string
 
@@ -320,7 +320,7 @@ function PluginPages(props: { ctx: Context; config: Accessor<Config>; save: (nex
       title={t("plugins.section")}
       footer={
         <p class="wm-note">
-          {t("plugins.scopeHint")} {t("plugins.known", { names: SELECTORS.knownPlugins.join(", ") })}
+          {t("plugins.scopeHint")}
         </p>
       }
     >
@@ -425,7 +425,18 @@ function ResetRows(props: { ctx: Context; config: Accessor<Config>; save: (next:
 
 const WINDOWS = [1280, 1920, 2560, 3440] as const
 
-/** What the saved widths give at a chosen window width, worked out with the same arithmetic as the stylesheet. */
+/** A span as the share of the window it covers, so every bar of the preview is drawn on one scale. */
+const share = (span: { left: number; width: number }, window: number) => ({
+  left: `${(span.left / window) * 100}%`,
+  width: `${(span.width / window) * 100}%`,
+})
+
+/**
+ * What the saved widths give at a chosen window width, drawn as the app draws it: each region centred in the space the app
+ * gives it (the conversation in the pane a side panel leaves, the settings sidebar and column as one group), every bar on the
+ * same scale, the app's own width as a dashed outline and Wide Mode's width as the filled bar. The arithmetic is the
+ * stylesheet's (see core/measure.ts), and tools/check-preview.mjs compares it with the real window.
+ */
 function Preview(props: { ctx: Context; config: Accessor<Config> }) {
   const ui = props.ctx.ui
   const t = props.ctx.t as unknown as Translate
@@ -437,18 +448,8 @@ function Preview(props: { ctx: Context; config: Accessor<Config> }) {
   onCleanup(() => window.removeEventListener("resize", onResize))
 
   const width = () => (choice() === "current" ? current() : Number(choice()))
-  // A side panel takes a share of the window from the conversation; the settings, dialog and home columns are not beside it.
-  const conversation = () => Math.max(320, width() - (panel() ? 520 : 0))
-  const cfg = props.config
-  const rule = (id: RegionId) => (cfg().enabled ? resolveRegion(cfg(), id) : undefined)
-
-  const rows = createMemo(() => [
-    { key: "timeline", container: conversation(), px: columnWidth(rule("timeline"), NATIVE.timeline, conversation()), native: NATIVE.timeline },
-    { key: "composer", container: conversation(), px: columnWidth(rule("composer"), NATIVE.composer, conversation()), native: NATIVE.composer },
-    { key: "settings", container: width(), px: settingsColumn(rule("settings"), width()), native: NATIVE.settings },
-    { key: "dialogs", container: width(), px: dialogWidth(rule("dialogs"), NATIVE.dialogLarge, width()), native: NATIVE.dialogLarge },
-    { key: "home", container: width(), px: width() >= 1024 ? columnWidth(rule("home"), NATIVE.home, width()) : 0, native: NATIVE.home },
-  ])
+  const rows = createMemo(() => previewLayout(props.config(), width(), panel()).filter((row) => row.shown))
+  const label = (row: PreviewRow) => `${t(`preview.${row.key}`)}: ${row.configured.width}px, ${t("preview.native", { px: row.native.width })}`
 
   return (
     <ui.SettingsSection title={t("preview.section")} footer={<p class="wm-note">{t("preview.panelHint")}</p>}>
@@ -466,21 +467,32 @@ function Preview(props: { ctx: Context; config: Accessor<Config> }) {
           <ui.Switch checked={panel()} onChange={setPanel} label={t("preview.panel")} />
         </div>
       </ui.SettingsRow>
-      <div class="wm-preview" role="img" aria-label={t("preview.section")}>
-        <For each={rows()}>
-          {(row) => (
-            <div class="wm-bar-row">
-              <span class="wm-bar-name">{t(`preview.${row.key}`)}</span>
-              <span class="wm-bar-track">
-                <span class="wm-bar-native" style={{ width: `${Math.min(100, (row.native / row.container) * 100)}%` }} />
-                <span class="wm-bar-fill" style={{ width: `${Math.min(100, (row.px / row.container) * 100)}%` }} />
-              </span>
-              <span class="wm-bar-value">
-                {row.px}px <span class="wm-muted">{t("preview.native", { px: row.native })}</span>
-              </span>
-            </div>
-          )}
-        </For>
+      <div class="wm-preview">
+        <ul class="wm-legend" aria-hidden="true">
+          <li><span class="wm-swatch wm-swatch-native" />{t("preview.legend.native")}</li>
+          <li><span class="wm-swatch wm-swatch-wide" />{t("preview.legend.wide")}</li>
+          <li><span class="wm-swatch wm-swatch-aside" />{t("preview.legend.aside")}</li>
+        </ul>
+        <ul class="wm-bars">
+          <For each={rows()}>
+            {(row) => (
+              <li class="wm-bar-row" aria-label={label(row)}>
+                <span class="wm-bar-name">{t(`preview.${row.key}`)}</span>
+                <span class="wm-bar-track" aria-hidden="true">
+                  <span class="wm-bar-area" style={share(row.area, width())} />
+                  <Show when={row.aside}>
+                    {(aside) => <span class="wm-bar-aside" data-kind={aside().kind} style={share(aside().span, width())} />}
+                  </Show>
+                  <span class="wm-bar-wide" style={share(row.configured, width())} />
+                  <span class="wm-bar-native" style={share(row.native, width())} />
+                </span>
+                <span class="wm-bar-value">
+                  {row.configured.width}px <span class="wm-muted">{t("preview.native", { px: row.native.width })}</span>
+                </span>
+              </li>
+            )}
+          </For>
+        </ul>
       </div>
     </ui.SettingsSection>
   )

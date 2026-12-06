@@ -22,6 +22,8 @@
     "src",
     "dist",
     "docs/contract.md",
+    "docs/plugin-developers.md",
+    "examples",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"

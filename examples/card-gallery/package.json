@@ -1,0 +1,14 @@
+{
+  "name": "wide-mode-example-card-gallery",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A small settings page that supports Wide Mode: it opts in and lays its cards out in a grid that gains columns with the width.",
+  "type": "module",
+  "exports": {
+    ".": "./server.ts",
+    "./gui-experimental": "./dist/gui-experimental.cjs"
+  },
+  "scripts": {
+    "build": "vite build"
+  }
+}

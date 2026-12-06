@@ -58,9 +58,9 @@ export const LIMITS = {
 } as const
 
 /**
- * A card is never narrower on a wide page than on the app's own page. The Extension Manager's grid has two columns of about
- * 358px in the app's 728px column, and its own minimum is 250px, which on a wide page would pack in eight cards of 254px.
- * 380px keeps them a little larger than native: five columns of about 420px at 2126px, three at 1300px.
+ * A card is never narrower on a wide page than on the app's own page. A grid of cards with a 250px minimum has two columns
+ * of about 358px in the app's 728px column, and on a wide page would pack in eight cards of 254px. 380px keeps them a
+ * little larger than native: five columns of about 420px at 2126px, three at 1300px.
  */
 export const DEFAULT_CARDS = 380
 

@@ -193,7 +193,7 @@ function pagesCss(config: Config): string[] {
   const extensions = resolveRegion(config, "extensions")
   if (extensions) inner.push(...settingsRules(extensions, { panels: [SELECTORS.extensionsPage] }))
 
-  // Plugin pages: those that opted in plus the ones known to lay out well, or every page that is not the host's own.
+  // Plugin pages: those that opted in with the marker, or every page that is not the host's own.
   const plugins = resolveRegion(config, "plugins")
   if (plugins) {
     inner.push(
@@ -201,7 +201,7 @@ function pagesCss(config: Config): string[] {
         plugins,
         config.pluginScope === "all"
           ? { except: [...SELECTORS.hostPages, SELECTORS.extensionsPage] }
-          : { marker: true, panels: SELECTORS.knownPlugins },
+          : { marker: true },
         config.cards,
       ),
     )
@@ -213,7 +213,7 @@ function pagesCss(config: Config): string[] {
     if (rule) inner.push(...settingsRules(rule, { panels: [id] }, config.cards))
   }
 
-  return inner.length ? [`@media (width >= 768px) {\n${inner.map(indent).join("\n")}\n}`] : []
+  return inner.length ? [`@media (width >= 1024px) {\n${inner.map(indent).join("\n")}\n}`] : []
 }
 
 function overlays(config: Config): string[] {
