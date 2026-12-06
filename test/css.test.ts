@@ -9,6 +9,29 @@ describe("buildCss", () => {
     expect(buildCss(config({ enabled: false }))).toBe("")
   })
 
+  test("plugin pages get the card size, and no other page does", () => {
+    const css = buildCss(config())
+    // The one place the property is written: the content column of the plugin pages (opt-in marker and known pages).
+    const rules = [...css.matchAll(/([^{}]*)\{[^{}]*--wide-mode-card-min: (\d+)px;[^{}]*\}/g)]
+    expect(rules.length).toBe(1)
+    expect(rules[0]![2]).toBe("380")
+    // Its selector is the plugin pages' content column: the opt-in marker, not the app's own pages.
+    expect(rules[0]![1]).toContain("[data-wide-mode]")
+    expect(rules[0]![1]).not.toContain("-content-general")
+    expect(rules[0]![1]).not.toContain("-content-extensions")
+    expect(buildCss(config({ cards: 450 }))).toContain("--wide-mode-card-min: 450px;")
+    // A plugin's own override carries it too; a native plugin page carries nothing.
+    expect(buildCss(withPlugin(config(), "acme", { mode: "max", value: 1000 }))).toContain('[id$="-content-acme"]')
+    expect(buildCss(config({ regions: { plugins: { mode: "native" } } }))).not.toContain("--wide-mode-card-min")
+  })
+
+  test("the card size is kept within its range", () => {
+    expect(sanitise({ cards: 5 }).cards).toBe(200)
+    expect(sanitise({ cards: 5000 }).cards).toBe(600)
+    expect(sanitise({ cards: "wide" }).cards).toBe(380)
+    expect(sanitise({}).cards).toBe(380)
+  })
+
   test("an all-native config adds nothing", () => {
     expect(buildCss(config({ global: { mode: "native", value: 80, margin: 24 } }))).toBe("")
   })
@@ -53,7 +76,7 @@ describe("buildCss", () => {
 
   test("settings are centred and widened only from the host's desktop breakpoint", () => {
     const css = buildCss(config())
-    expect(css).toContain("@media (width >= 768px)")
+    expect(css).toContain("@media (width >= 1024px)")
     expect(css).toContain("justify-content: center")
     expect(css).toContain("calc(80% - 280px)")
   })
@@ -61,7 +84,8 @@ describe("buildCss", () => {
   test("plugin pages need an opt-in unless the scope is all", () => {
     const optin = buildCss(config())
     expect(optin).toContain("[data-wide-mode]")
-    expect(optin).toContain('[id$="-content-extension-manager"]')
+    // The marker is the only way in: no plugin is named, and a page that does not carry it is untouched.
+    expect(optin).not.toContain("-content-extension-manager")
     const all = buildCss(config({ pluginScope: "all" }))
     expect(all).toContain(":not(:has(")
   })

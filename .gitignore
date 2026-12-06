@@ -102,3 +102,6 @@ $RECYCLE.BIN/
 AGENTS.local.md
 CLAUDE.local.md
 /.opencode/local/
+
+# Example plugins build their own bundle
+/examples/*/dist/

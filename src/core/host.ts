@@ -58,8 +58,6 @@ export const SELECTORS = {
   extensionsPage: "extensions",
   /** The one attribute a plugin adds to its own page to say that its layout copes with a wide page. */
   optIn: "[data-wide-mode]",
-  /** Plugins whose pages are known to lay out responsively, so they need no marker. */
-  knownPlugins: ["extension-manager"],
   dialog: (size: "large" | "x-large") => `[data-component=dialog-v2][data-size=${size}] [data-slot=dialog-container]`,
   home: "[data-slot=home-panel] .scroll-view__viewport > .grid",
 } as const

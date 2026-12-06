@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { DEFAULT_CONFIG, MODES, resolveRegion, sanitise, type Config, type Mode } from "../src/core/config"
 import { buildCss } from "../src/core/css"
 import { NATIVE } from "../src/core/host"
-import { columnWidth, dialogWidth, settingsColumn } from "../src/core/measure"
+import { FRAME, PANE_MAX, PANE_MIN, PANEL, columnWidth, dialogWidth, previewLayout, settingsColumn } from "../src/core/measure"
 
 /** A small evaluator for the CSS length expressions css.ts writes: px, %, vw, min(), max(), calc(a - b). */
 function evaluate(expression: string, percent: number, viewport: number): number {
@@ -150,5 +150,82 @@ describe("preview arithmetic matches the generated CSS", () => {
         if (mode !== "native") expect(px + NATIVE.settingsSidebar + 2 * Math.max(NATIVE.settingsGutter, 24)).toBeLessThanOrEqual(Math.max(area, NATIVE.settings + NATIVE.settingsSidebar + 48))
       }
     }
+  })
+})
+
+describe("previewLayout draws each region centred in the space the app gives it", () => {
+  const sizes = [900, 1280, 1920, 2560, 3072, 3440]
+  const centre = (span: { left: number; width: number }) => span.left + span.width / 2
+
+  test("every region is centred in its area and inside it", () => {
+    for (const width of sizes) {
+      for (const panel of [false, true]) {
+        for (const row of previewLayout(DEFAULT_CONFIG, width, panel)) {
+          if (!row.shown) continue
+          for (const span of [row.native, row.configured]) {
+            // The settings column shares its area with the sidebar, so it is centred as part of that group instead.
+            if (row.key !== "settings") expect(Math.abs(centre(span) - centre(row.area))).toBeLessThanOrEqual(1)
+            expect(span.left).toBeGreaterThanOrEqual(row.area.left - 1)
+            expect(span.left + span.width).toBeLessThanOrEqual(row.area.left + row.area.width + 1)
+          }
+        }
+      }
+    }
+  })
+
+  test("a side panel takes its space from the conversation and nothing else", () => {
+    for (const width of sizes) {
+      const without = previewLayout(DEFAULT_CONFIG, width, false)
+      const withPanel = previewLayout(DEFAULT_CONFIG, width, true)
+      for (const key of ["timeline", "composer"] as const) {
+        const a = without.find((r) => r.key === key)!
+        const b = withPanel.find((r) => r.key === key)!
+        // The app's rule for the pane: 328px kept for the panel, the pane held between 400 and 2728px.
+        expect(b.area.width).toBe(Math.max(PANE_MIN, Math.min(PANE_MAX, Math.max(PANE_MIN, a.area.width - PANEL))))
+        expect(b.configured.width).toBeLessThanOrEqual(a.configured.width)
+        expect(b.aside?.span.left).toBe(b.area.left + b.area.width)
+        expect(b.aside!.span.left + b.aside!.span.width).toBe(width - FRAME / 2)
+        expect(b.aside!.span.width).toBeGreaterThanOrEqual(PANEL)
+      }
+      for (const key of ["settings", "dialogs", "home"] as const) {
+        expect(withPanel.find((r) => r.key === key)).toEqual(without.find((r) => r.key === key))
+      }
+    }
+  })
+
+  test("equal widths are equal spans, and Wide Mode off draws the app's own", () => {
+    const off = previewLayout({ ...DEFAULT_CONFIG, enabled: false }, 3072, false)
+    for (const row of off) expect(row.configured).toEqual(row.native)
+    const rows = previewLayout(DEFAULT_CONFIG, 3072, false)
+    const timeline = rows.find((r) => r.key === "timeline")!
+    const composer = rows.find((r) => r.key === "composer")!
+    expect(timeline.configured).toEqual(composer.configured)
+  })
+
+  test("it agrees with the figures measured in the real Desktop (OpenCode 2.4.5, 3072px window)", () => {
+    const clear = previewLayout(DEFAULT_CONFIG, 3072, false)
+    expect(clear.find((r) => r.key === "timeline")!.configured).toEqual({ left: 436, width: 2200 })
+    expect(clear.find((r) => r.key === "composer")!.configured).toEqual({ left: 436, width: 2200 })
+    expect(clear.find((r) => r.key === "settings")!.configured).toEqual({ left: 617, width: 2126 })
+    expect(clear.find((r) => r.key === "settings")!.aside!.span).toEqual({ left: 333, width: 256 })
+    const panel = previewLayout(DEFAULT_CONFIG, 3072, true)
+    expect(panel.find((r) => r.key === "timeline")!.configured).toEqual({ left: 281, width: 2182 })
+    expect(panel.find((r) => r.key === "timeline")!.aside!.span).toEqual({ left: 2736, width: PANEL })
+    // At 3440px the app stops growing the pane at 2728px and gives the rest to the side panel (measured: pane 8+2728, panel 2736+696).
+    const ultra = previewLayout(DEFAULT_CONFIG, 3440, true).find((r) => r.key === "timeline")!
+    expect(ultra.area).toEqual({ left: 8, width: 2728 })
+    expect(ultra.configured).toEqual({ left: 281, width: 2182 })
+    expect(ultra.aside!.span).toEqual({ left: 2736, width: 696 })
+  })
+})
+
+describe("previewLayout follows the app's breakpoints", () => {
+  test("settings and home are drawn only from the widths where Wide Mode changes them", () => {
+    const shown = (width: number, key: string) => previewLayout(DEFAULT_CONFIG, width, false).find((r) => r.key === key)!.shown
+    expect(shown(1023, "settings")).toBe(false)
+    expect(shown(1024, "settings")).toBe(true)
+    expect(shown(1023, "home")).toBe(false)
+    expect(shown(1024, "home")).toBe(true)
+    expect(shown(480, "timeline")).toBe(true)
   })
 })
