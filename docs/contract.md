@@ -1,0 +1,40 @@
+# Layout contract for plugin pages
+
+Wide Mode never widens a plugin's settings page by overriding container widths at random. A page is widened only when it has said that its layout copes with width, or when it is on a short list of pages known to. A page that says nothing keeps the app's own 728px column.
+
+## Opting in
+
+Put the attribute `data-wide-mode` on any element inside your page's render output:
+
+```tsx
+render: () => (
+  <ctx.ui.SettingsLayout title={ctx.t("title")}>
+    <div data-wide-mode>…</div>
+  </ctx.ui.SettingsLayout>
+)
+```
+
+No dependency is needed. Without Wide Mode the attribute does nothing.
+
+When the attribute is present and Wide Mode is on for plugin pages, the page's settings column grows according to the Wide Mode settings, and the page is centred with the sidebar. The content then has more room than 728px and must cope with it:
+
+- Use CSS grid with `repeat(auto-fill, minmax(<min>, 1fr))` for card grids so that columns are added, not stretched.
+- Do not set your own `max-width` on the page root. Cap blocks of running text, not the page.
+- Keep tables and code scrollable inside their own block (`overflow: auto`).
+- Everything keeps working at the app's own width; below 768px the app uses its narrow layout and Wide Mode adds nothing.
+
+## What Wide Mode changes on a page that opts in
+
+Only the two host elements that carry the width: `.settings-screen > .settings` gets `padding-inline` and `justify-content: center`, and `.settings-screen > .settings > .settings-content` gets `max-width`. Both rules are inside `@media (width >= 768px)` and match only through `:has()` on the page's own tab panel (`[id$="-content-<your SettingsPage id>"]`) or on `[data-wide-mode]`.
+
+## Pages known to work
+
+`extension-manager`. Listed in `src/core/host.ts` (`SELECTORS.knownPlugins`).
+
+## Choosing a plugin by identity
+
+Settings › Wide Mode › Plugin pages › Per-plugin widths takes a `SettingsPage` id and gives that page its own width rule, or switches it off, whether or not it opted in. The id is the one in the page's tab (`/settings?tab=<id>`). "All plugin pages" in the same section widens every plugin page that is not one of the app's own, for the owner who prefers that.
+
+## Compatibility rules for other stylesheets
+
+Wide Mode contributes one stylesheet through the host's `Style` registry, with plain rules on the host's `data-component` and `data-slot` attributes and on the host's `--container-session` width token. It does not touch `zoom`, `transform: scale`, font sizes, viewport meta or the elements' inline styles, and adds no attribute to the host page. A stylesheet from another plugin that sets the same properties on the same elements competes by ordinary cascade order; Wide Mode prefixes its rules with `:root` where it needs to win over the app's utilities and no more.

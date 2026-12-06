@@ -1,0 +1,77 @@
+{
+  "name": "@pixelqubed/opencode-wide-mode",
+  "version": "0.1.0-rc.1",
+  "description": "Wide Mode for OpenCode V2 Desktop: let the conversation, composer, code, tool output, settings, plugin pages, dialogs and project views use the screen you have. Per-region width controls, readable prose and a CSS contract other plugins can opt into.",
+  "author": "PixelQubed",
+  "license": "MIT",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-desktop",
+    "layout",
+    "wide",
+    "ultrawide"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/server.ts",
+    "./gui-experimental": "./dist/gui-experimental.cjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "dist",
+    "docs/contract.md",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PixelQubed/opencode-wide-mode.git"
+  },
+  "homepage": "https://github.com/PixelQubed/opencode-wide-mode#readme",
+  "bugs": {
+    "url": "https://github.com/PixelQubed/opencode-wide-mode/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "opencode": ">=2.4.4"
+  },
+  "scripts": {
+    "build": "vite build",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck && bun test && bun run build"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": "^2.4.4",
+    "effect": "^4.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/plugin": {
+      "optional": true
+    },
+    "effect": {
+      "optional": true
+    }
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.1",
+    "glob": "^15.0.0",
+    "minimatch": "^11.0.10",
+    "tar": "^8.1.3"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.4.5",
+    "@types/bun": "1.3.14",
+    "@types/node": "^24.0.0",
+    "effect": "4.1.0",
+    "solid-js": "1.9.17",
+    "typescript": "^5.8.0",
+    "vite": "7.3.7",
+    "vite-plugin-solid": "2.11.10"
+  }
+}
