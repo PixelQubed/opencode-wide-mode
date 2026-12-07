@@ -25,16 +25,23 @@ export function columnWidth(rule: Rule | undefined, native: number, container: n
   return px(rule.mode === "percent" ? raw : Math.max(Math.min(native, container), raw))
 }
 
+/** The side padding of the settings frame in a settings area of `area` pixels (see `settingsGutter` in css.ts). */
+export function settingsGutter(rule: Rule, area: number): number {
+  const gutter = Math.max(NATIVE.settingsGutter, rule.margin)
+  if (gutter === NATIVE.settingsGutter || rule.mode === "percent") return gutter
+  return Math.min(gutter, Math.max(NATIVE.settingsGutter, area / 2 - (NATIVE.settingsSidebar + NATIVE.settings) / 2))
+}
+
 /** The settings content column, in a settings area of `area` pixels (the sidebar is part of the area). */
 export function settingsColumn(rule: Rule | undefined, area: number): number {
   // The app's own column is 728px, less when the sidebar and its gutters leave less room (a narrow window).
   if (!rule || rule.mode === "native") return px(Math.min(NATIVE.settings, area - NATIVE.settingsGutter * 2 - NATIVE.settingsSidebar))
-  const gutter = Math.max(NATIVE.settingsGutter, rule.margin)
-  const usable = area - gutter * 2
+  const usable = area - settingsGutter(rule, area) * 2
   const available = usable - NATIVE.settingsSidebar
   const share = (usable * rule.value) / 100 - NATIVE.settingsSidebar
   if (rule.mode === "unrestricted") return px(available)
-  if (rule.mode === "max") return px(Math.min(rule.value, available))
+  // A growing mode is never narrower than the app's own column (see `settingsWidth` in css.ts).
+  if (rule.mode === "max") return px(Math.min(Math.max(Math.min(NATIVE.settings, available), rule.value), available))
   if (rule.mode === "percent") return px(Math.min(share, available))
   return px(Math.min(Math.max(NATIVE.settings, Math.min(share, NATIVE.adaptiveCap)), available))
 }

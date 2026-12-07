@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- A plugin page given its own rule in Per-plugin widths is now left out of the group rules. Switching such a page off,
+  or setting it to Native, used to leave it widened when it carried `data-wide-mode` or when the scope was All plugin
+  pages; it now keeps the app's own column.
+- Settings, Extensions and plugin pages are no longer narrower than the app's own column in a growing mode, as the
+  conversation, composer, dialogs and home already were. A Fixed maximum below 728px is raised to the app's width, and a
+  side margin gives way where it would leave less (at a 1280px window, a 300px margin with Unrestricted gave a 384px
+  column; it now gives 728px). Percentage keeps the owner's share and margin. The preview follows the same rule.
+
 ## 1.0.1
 
 No change to the behaviour or the GUI bundle. The release guide is rewritten for publishing by hand, because npm trusted

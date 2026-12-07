@@ -65,6 +65,26 @@ Not verified: the preview with a non-default configuration (the model and the CS
 | Settings pages below 1024px | Probed at 700 to 1023px: the app's layout is unchanged by Wide Mode there (sidebar and column positions equal with the stylesheet disabled at 900, 1000 and 1023px); not exercised with a plugin page |
 | Versions other than 2.4.5 | Not tested; the compatibility table marks 2.4.4 to 2.4.5 as checked and applies on other 2.x versions without claiming them |
 
+## Fixes after 1.0.1 (7 December 2026)
+
+| Fix | Evidence |
+| --- | --- |
+| A plugin page with its own rule is left out of the group rules, so switched off or native it is no longer widened when it opted in or the scope is all | Unit tests on the generated selectors for both scopes; they fail on 1.0.1 |
+| Settings, Extensions and plugin pages are never narrower than the app's own column in a growing mode (fixed maximum raised to it, margin gives way) | Unit tests: the preview equals the CSS for every mode at areas 1008 to 3424px, and no growing mode is below native for margins 0 to 400px; they fail on 1.0.1 |
+
+The default configuration's stylesheet is byte for byte the one 1.0.1 writes, so the measurements above still hold for it.
+
+Measured in the real Desktop (OpenCode 2.4.5, Windows 11, the isolated profile pointed at the checkout for the run and restored after). Configuration: default Unrestricted with a 300px margin, Extensions at a Fixed maximum of 400px, and the opted-in Card gallery switched off under Per-plugin widths. Each page was measured with Wide Mode's stylesheet on and with it disabled (the app's own layout), and compared with the preview's model. Spans are left edge + width of the content column in CSS pixels.
+
+| Page | 1100px | 1280px | 1920px | 2560px |
+| --- | --- | --- | --- | --- |
+| Preferences and Appearance (host pages) | 330+728 (native 330+728) | 420+728 (native 420+728; 1.0.1 gave 384) | 592+1024 (native 740+728) | 592+1664 (native 1060+728) |
+| Extensions, Fixed maximum 400px | 330+728 | 420+728 | 740+728 | 1060+728, the app's own width at every size |
+| Wide Mode page (opted in) | 330+728 | 420+728 | 592+1024 | 592+1664 |
+| Card gallery (opted in, switched off) | equal to native, frame padding included | equal | equal | equal |
+
+Every span equals the model, there is no horizontal scroll, and no column is narrower than the app's own. The frame's padding was 38px at 1100px (half of the 1084px settings area less 504px), which confirms that the padding's percentage is read against the settings area. Not measured: the Native per-plugin setting (it takes the same path as switched off in the generator and the unit tests), and the All plugin pages scope.
+
 ## Findings
 
 1. Prose line limit: the first design held paragraphs to 90 characters. The owner asked that conversation text follow the wide-mode system, so it is off by default and the limit is an option (Readable text).
