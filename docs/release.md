@@ -1,12 +1,12 @@
-# Publishing 1.0.1
+# Publishing 1.0.2
 
 | Item | Value |
 | --- | --- |
-| Package | `@pixelqubed/opencode-wide-mode`; 1.0.0 is already on npm |
-| Version | `1.0.1`, a patch release: published by hand under `latest` |
-| Tarball | `pixelqubed-opencode-wide-mode-1.0.1.tgz`, made by `scripts/pack.mjs` |
-| SHA-256 | In `release/pixelqubed-opencode-wide-mode-1.0.1.tgz.sha256` after `node scripts/pack.mjs`. Publishing by hand publishes that file, so its hash is the one to note. |
-| Evidence | [Release checks for 1.0.0](qualification.md#release-checks-for-100-6-december-2026); 1.0.1 changes no code or bundle |
+| Package | `@pixelqubed/opencode-wide-mode`; 1.0.0 and 1.0.1 are already on npm |
+| Version | `1.0.2`, a patch release: published by hand under `latest` |
+| Tarball | `pixelqubed-opencode-wide-mode-1.0.2.tgz`, made by `scripts/pack.mjs` |
+| SHA-256 | In `release/pixelqubed-opencode-wide-mode-1.0.2.tgz.sha256` after `node scripts/pack.mjs`. Publishing by hand publishes that file, so its hash is the one to note. |
+| Evidence | [Fixes after 1.0.1](qualification.md#fixes-after-101-7-december-2026), measured in the real Desktop; the default stylesheet is unchanged from 1.0.0 and 1.0.1, whose [release checks](qualification.md#release-checks-for-100-6-december-2026) still apply |
 
 ## Publishing by hand
 
@@ -17,7 +17,7 @@ request and push to `main`.
 1. Pack the tagged commit (it needs `bun run check` to have passed on it) and note the hash:
 
    ```powershell
-   node scripts/pack.mjs v1.0.1
+   node scripts/pack.mjs v1.0.2
    ```
 
 2. Log in to npm as the package owner, then publish the tarball:
@@ -27,7 +27,7 @@ request and push to `main`.
    ```
 
    ```powershell
-   npm publish ./release/pixelqubed-opencode-wide-mode-1.0.1.tgz --access public --ignore-scripts
+   npm publish ./release/pixelqubed-opencode-wide-mode-1.0.2.tgz --access public --ignore-scripts
    ```
 
 When trusted publishing is verified for `PixelQubed/opencode-wide-mode`, workflow `publish.yml`, environment
@@ -36,7 +36,7 @@ When trusted publishing is verified for `PixelQubed/opencode-wide-mode`, workflo
 ## After publishing
 
 ```powershell
-npm view @pixelqubed/opencode-wide-mode@1.0.1 dist.integrity dist-tags --prefer-online
+npm view @pixelqubed/opencode-wide-mode@1.0.2 dist.integrity dist-tags --prefer-online
 ```
 
-`latest` must read `1.0.1`. If something is wrong: `npm deprecate @pixelqubed/opencode-wide-mode@1.0.1 "<reason>"`. `npm unpublish` is possible only within 72 hours, and a version number can never be reused.
+`latest` must read `1.0.2`. If something is wrong: `npm deprecate @pixelqubed/opencode-wide-mode@1.0.2 "<reason>"`. `npm unpublish` is possible only within 72 hours, and a version number can never be reused.

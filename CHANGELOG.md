@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 (7 December 2026)
 
 - A plugin page given its own rule in Per-plugin widths is now left out of the group rules. Switching such a page off,
   or setting it to Native, used to leave it widened when it carried `data-wide-mode` or when the scope was All plugin
