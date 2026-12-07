@@ -94,9 +94,36 @@ describe("buildCss", () => {
     const base = withPlugin(config(), "acme", { mode: "max", value: 1500 })
     const css = buildCss(base)
     expect(css.lastIndexOf('-content-acme')).toBeGreaterThan(css.indexOf("[data-wide-mode]"))
-    expect(css).toContain("max-width: 1500px;")
+    expect(css).toContain("1500px);")
     const clean = sanitise({ plugins: { 'a"]{x:y}': { mode: "max", value: 1500 }, ok: { mode: "max", value: 1500 } } })
     expect(Object.keys(clean.plugins)).toEqual(["ok"])
+  })
+
+  test("a plugin page switched off or set to native is left out of the group rules, whether it opted in or not", () => {
+    for (const override of [{ enabled: false }, { mode: "native" as const }]) {
+      // Opt-in scope: the marker rule no longer reaches the page, and no rule of its own is written.
+      const optin = buildCss(withPlugin(config(), "acme", override))
+      expect(optin).toContain("[data-wide-mode]")
+      expect(optin).toContain(':has([data-wide-mode]):not(:has(> :is([id$="-content-acme"])))')
+      expect(optin).toContain(':has(> .settings-content [data-wide-mode]):not(:has(> .settings-content > :is([id$="-content-acme"])))')
+      expect(optin).not.toMatch(/:has\(> :is\(\[id\$="-content-acme"\]\)\) \{/)
+      // All pages: the page joins the host's own in the exception list.
+      const all = buildCss(withPlugin(config({ pluginScope: "all" }), "acme", override))
+      expect(all).toMatch(/\.settings-content:not\(:has\(> :is\([^)]*-content-about"\], \[id\$="-content-extensions"\], \[id\$="-content-acme"\]\)\)\) \{/)
+    }
+  })
+
+  test("a page with its own width is governed by its own rule alone", () => {
+    const css = buildCss(withPlugin(config(), "acme", { mode: "max", value: 1500 }))
+    expect(css).toContain(':has([data-wide-mode]):not(:has(> :is([id$="-content-acme"])))')
+    expect(css).toContain(':root .settings-screen > .settings > .settings-content:has(> :is([id$="-content-acme"])) {')
+    expect(css).toContain("max-width: max(min(728px, 100% - 280px), 1500px);")
+  })
+
+  test("without per-plugin overrides the group rules are unchanged", () => {
+    const css = buildCss(config())
+    expect(css).toContain(":root .settings-screen > .settings > .settings-content:has([data-wide-mode]) {")
+    expect(css).not.toContain(":has([data-wide-mode]):not(")
   })
 
   test("a plugin can be switched on while its region is off", () => {

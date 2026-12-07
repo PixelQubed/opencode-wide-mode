@@ -44,9 +44,11 @@ Without Wide Mode the property is unset and the fallback applies. It is set only
 
 Only the two host elements that carry the width: `.settings-screen > .settings` gets `padding-inline` and `justify-content: center`, and `.settings-screen > .settings > .settings-content` gets `max-width`. Both rules are inside `@media (width >= 1024px)` and match only through `:has()` on the page's own tab panel (`[id$="-content-<your SettingsPage id>"]`) or on `[data-wide-mode]`.
 
+Except in Percentage mode, which is the owner's explicit share, the column is never narrower than the app's own (728px, less when the sidebar leaves less room): a fixed maximum below it is raised to it, and a side margin gives way where it would squeeze the column below it.
+
 ## Choosing a plugin by identity
 
-Settings › Wide Mode › Plugin pages › Per-plugin widths takes a `SettingsPage` id and gives that page its own width rule, or switches it off, whether or not it opted in. The id is the one in the page's tab (`/settings?tab=<id>`). "All plugin pages" in the same section widens every plugin page that is not one of the app's own, for the owner who prefers that.
+Settings › Wide Mode › Plugin pages › Per-plugin widths takes a `SettingsPage` id and gives that page its own width rule, or switches it off, whether or not it opted in. A page listed there is left out of the group rules (opted-in pages, or all plugin pages), so switched off or set to native it keeps the app's own column even when it carries `data-wide-mode`. The id is the one in the page's tab (`/settings?tab=<id>`). "All plugin pages" in the same section widens every plugin page that is not one of the app's own, for the owner who prefers that.
 
 ## Compatibility rules for other stylesheets
 

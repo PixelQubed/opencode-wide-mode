@@ -141,6 +141,55 @@ describe("preview arithmetic matches the generated CSS", () => {
     }
   })
 
+  /** The settings frame's padding and the content column's max-width for the app's own pages. */
+  function settingsExpressions(config: Config): { padding: string; maxWidth: string } | undefined {
+    const blocks = [...buildCss(config).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector]) => selector!.includes('-content-general"]'))
+    const padding = blocks.map(([, , body]) => /padding-inline: ([^;]+);/.exec(body!)?.[1]).find(Boolean)
+    const maxWidth = blocks.map(([, , body]) => /max-width: ([^;]+);/.exec(body!)?.[1]).find(Boolean)
+    return padding && maxWidth ? { padding, maxWidth } : undefined
+  }
+
+  test("settings column: the preview equals the CSS for every mode and margin", () => {
+    for (const mode of MODES.filter((m) => m !== "native")) {
+      for (const [value, margin] of [[80, 24], [400, 0], [1200, 100], [90, 400], [50, 300]] as const) {
+        const config = configWith(mode, mode === "max" ? Math.max(320, value) : Math.min(100, Math.max(40, value)), margin)
+        const rule = resolveRegion(config, "settings")
+        const css = settingsExpressions(config)
+        expect(css).toBeDefined()
+        for (const area of [1008, 1100, 1264, 1600, 1904, 2544, 3424]) {
+          // The frame's padding is read against the settings area, the column's max-width against what the padding leaves,
+          // and the column shrinks to the room beside the sidebar.
+          const usable = area - 2 * evaluate(css!.padding, area, area)
+          const real = Math.min(evaluate(css!.maxWidth, usable, area), usable - NATIVE.settingsSidebar)
+          expect(settingsColumn(rule, area)).toBe(Math.max(0, Math.round(real)))
+        }
+      }
+    }
+  })
+
+  test("a growing mode never makes a settings column narrower than the app's own, whatever the margin", () => {
+    for (const mode of ["adaptive", "max", "unrestricted"] as const) {
+      for (const value of mode === "max" ? [320, 600, 1200] : [40, 80, 100]) {
+        for (const margin of [0, 24, 100, 300, 400]) {
+          const rule = resolveRegion(configWith(mode, value, margin), "settings")
+          for (const area of [1008, 1040, 1100, 1264, 1500, 1904, 2544, 3424]) {
+            expect(settingsColumn(rule, area)).toBeGreaterThanOrEqual(settingsColumn(undefined, area))
+          }
+        }
+      }
+    }
+  })
+
+  test("a settings margin is kept wherever it leaves the app's own column room", () => {
+    const rule = resolveRegion(configWith("unrestricted", 80, 300), "settings")
+    // 1904 - 2 * 300 - 280 = 1024: the margin costs nothing the app would give, so it stays.
+    expect(settingsColumn(rule, 1904)).toBe(1024)
+    // At 1264 a 300px margin would leave 384px; the margin gives way to the app's own 728px.
+    expect(settingsColumn(rule, 1264)).toBe(728)
+    // A percentage is the owner's explicit share and keeps its margin.
+    expect(settingsColumn(resolveRegion(configWith("percent", 90, 300), "settings"), 1264)).toBeLessThan(728)
+  })
+
   test("settings column never exceeds what the area leaves after the sidebar", () => {
     for (const mode of MODES) {
       const rule = resolveRegion(configWith(mode, 90, 24), "settings")

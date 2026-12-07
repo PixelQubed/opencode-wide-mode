@@ -120,17 +120,24 @@ function technical(config: Config): string[] {
   return out
 }
 
-/** The width of the settings content column. Percentages are read against the settings area, sidebar included. */
+/**
+ * The width of the settings content column. Percentages are read against the settings area, sidebar included. A fixed
+ * maximum is never below the app's own column (728px, less when the sidebar leaves less room); adaptive has that floor in
+ * its own expression, and unrestricted takes all the room the gutter leaves (see `settingsGutter`).
+ */
 function settingsWidth(rule: Rule): string | undefined {
   const { mode, value } = rule
   if (mode === "native") return undefined
   if (mode === "unrestricted") return "none"
-  if (mode === "max") return `${value}px`
+  if (mode === "max") return `max(min(${NATIVE.settings}px, 100% - ${NATIVE.settingsSidebar}px), ${value}px)`
   const share = `calc(${value}% - ${NATIVE.settingsSidebar}px)`
   return mode === "percent" ? share : `max(${NATIVE.settings}px, min(${share}, ${NATIVE.adaptiveCap}px))`
 }
 
-/** Which settings pages a rule is for: panels by id, pages carrying the opt-in marker, or every page but these panels. */
+/**
+ * Which settings pages a rule is for: panels by id and pages carrying the opt-in marker, or every page when neither is
+ * given; less the panels in `except`.
+ */
 interface Pages {
   readonly panels?: readonly string[]
   readonly marker?: boolean
@@ -143,10 +150,6 @@ const panelList = (ids: readonly string[]) => ids.map((id) => SELECTORS.panelId(
 function selectorsFor(pages: Pages): { frame: string; content: string } {
   const frame = `:root ${SELECTORS.settingsFrame}`
   const content = `:root ${SELECTORS.settingsContent}`
-  if (pages.except) {
-    const list = panelList(pages.except)
-    return { frame: `${frame}:not(:has(> .settings-content > :is(${list})))`, content: `${content}:not(:has(> :is(${list})))` }
-  }
   const frames: string[] = []
   const contents: string[] = []
   if (pages.panels?.length) {
@@ -158,6 +161,16 @@ function selectorsFor(pages: Pages): { frame: string; content: string } {
     frames.push(`${frame}:has(> .settings-content ${SELECTORS.optIn})`)
     contents.push(`${content}:has(${SELECTORS.optIn})`)
   }
+  if (!pages.panels?.length && !pages.marker) {
+    frames.push(frame)
+    contents.push(content)
+  }
+  if (pages.except?.length) {
+    const list = panelList(pages.except)
+    const notFrame = `:not(:has(> .settings-content > :is(${list})))`
+    const notContent = `:not(:has(> :is(${list})))`
+    return { frame: frames.map((s) => s + notFrame).join(",\n"), content: contents.map((s) => s + notContent).join(",\n") }
+  }
   return { frame: frames.join(",\n"), content: contents.join(",\n") }
 }
 
@@ -168,15 +181,27 @@ function selectorsFor(pages: Pages): { frame: string; content: string } {
  */
 export const CARD_PROPERTY = "--wide-mode-card-min"
 
+/**
+ * The side padding of the settings frame: the rule's margin, and at least the host's own 24px. In a growing mode the margin
+ * gives way where it would leave the column less than the app's own: the frame keeps room for the sidebar and a 728px
+ * column (half of it is 504px each side of the centre) before it keeps the margin. A percentage is the owner's explicit
+ * share and keeps its margin. Percentages of padding are read against the same settings area as the host's own padding.
+ */
+function settingsGutter(rule: Rule): string {
+  const gutter = Math.max(NATIVE.settingsGutter, rule.margin)
+  if (gutter === NATIVE.settingsGutter || rule.mode === "percent") return `${gutter}px`
+  const half = (NATIVE.settingsSidebar + NATIVE.settings) / 2
+  return `min(${gutter}px, max(${NATIVE.settingsGutter}px, calc(50% - ${half}px)))`
+}
+
 function settingsRules(rule: Rule, pages: Pages, cards?: number): string[] {
   const width = settingsWidth(rule)
   if (!width) return []
-  const gutter = Math.max(NATIVE.settingsGutter, rule.margin)
   const { frame, content } = selectorsFor(pages)
   return [
     // The host centres the sidebar and column with padding that depends on 504px; centre the same pair by justification
     // instead, so the column can take any width and the gutter is the least space kept at the sides.
-    block(frame, `  padding-inline: ${gutter}px;
+    block(frame, `  padding-inline: ${settingsGutter(rule)};
   justify-content: center;`),
     block(content, `  max-width: ${width};${cards === undefined ? "" : `
   ${CARD_PROPERTY}: ${cards}px;`}`),
@@ -194,22 +219,24 @@ function pagesCss(config: Config): string[] {
   const extensions = resolveRegion(config, "extensions")
   if (extensions) inner.push(...settingsRules(extensions, { panels: [SELECTORS.extensionsPage] }))
 
-  // Plugin pages: those that opted in with the marker, or every page that is not the host's own.
+  // Plugin pages: those that opted in with the marker, or every page that is not the host's own. A page with its own
+  // override is left out of the group, so its own rule below decides alone: switched off or native, nothing widens it.
+  const own = Object.keys(config.plugins)
   const plugins = resolveRegion(config, "plugins")
   if (plugins) {
     inner.push(
       ...settingsRules(
         plugins,
         config.pluginScope === "all"
-          ? { except: [...SELECTORS.hostPages, SELECTORS.extensionsPage] }
-          : { marker: true },
+          ? { except: [...SELECTORS.hostPages, SELECTORS.extensionsPage, ...own] }
+          : { marker: true, except: own },
         config.cards,
       ),
     )
   }
 
-  // A plugin's own override, by the id of its settings page. Later in the sheet than the groups above, so it wins.
-  for (const id of Object.keys(config.plugins)) {
+  // A plugin's own override, by the id of its settings page.
+  for (const id of own) {
     const rule = resolvePlugin(config, id)
     if (rule) inner.push(...settingsRules(rule, { panels: [id] }, config.cards))
   }
