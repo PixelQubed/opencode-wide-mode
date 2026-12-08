@@ -1,5 +1,7 @@
 # OpenCode Wide Mode
 
+[![Buy me a brew](https://img.shields.io/badge/Buy%20me%20a%20brew-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/pixelqubed)
+
 A layout enhancement for OpenCode V2 Desktop. It lets the conversation, composer, code and tool output, settings pages, plugin pages, dialogs and the project view use the screen you have, instead of a fixed 744px column. It keeps OpenCode's own look; it is not a theme.
 
 Version 1.0.2. Tested on OpenCode Desktop 2.4.5 on Windows and built and checked on Linux. The Desktop GUI plugin API it uses is experimental, so a later OpenCode release can need a later Wide Mode. See [docs/qualification.md](docs/qualification.md) for what has and has not been checked.
@@ -51,3 +53,9 @@ bun run check
 Architecture: `src/core` is pure (config, host selector table, CSS generator, preview arithmetic) and unit-tested; `src/gui.tsx` and `src/gui/` are the Desktop settings page. Every host selector is in `src/core/host.ts`.
 
 Licence: MIT.
+
+## Support
+
+If you've found this project useful and fancy buying me a brew, you can support my work on Ko-fi. Contributions are always appreciated, but never expected. ☕
+
+[Buy me a brew](https://ko-fi.com/pixelqubed)
