@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "enabled": false,
+  "repository": "PixelQubed/opencode-wide-mode",
+  "package": "@pixelqubed/opencode-wide-mode",
+  "branch": "main",
+  "permissions": {
+    "publish": false,
+    "distTag": false
+  },
+  "hosts": [
+    {
+      "id": "minimum",
+      "version": "2.4.4"
+    },
+    {
+      "id": "current",
+      "version": "2.5.1"
+    }
+  ],
+  "reproduciblePaths": [
+    "dist/"
+  ],
+  "compatibility": [
+    {
+      "id": "desktop-and-companions",
+      "inputs": [
+        "src/gui.tsx",
+        "src/gui/",
+        "src/main/",
+        "src/main.ts",
+        "dist/",
+        "package-lock.json",
+        "bun.lock",
+        "vite.config.ts",
+        "src/core/host.ts",
+        "src/contract.ts"
+      ],
+      "workflow": "desktop-qualification.yml"
+    }
+  ],
+  "baseline": {
+    "version": "1.0.1",
+    "commit": "d786d01b4c4aca2d316d7ef0a145be65def2bdb8"
+  }
+}
