@@ -3,7 +3,7 @@
  * get?"). A test compares each result with the CSS expression it mirrors, so the preview cannot drift from what the host
  * is actually given.
  */
-import { resolveRegion, type Config, type RegionId, type Rule } from "./config"
+import { MIN_SETTINGS_WIDTH, resolveRegion, type Config, type RegionId, type Rule } from "./config"
 import { NATIVE } from "./host"
 
 const px = (n: number) => Math.max(0, Math.round(n))
@@ -28,8 +28,8 @@ export function columnWidth(rule: Rule | undefined, native: number, container: n
 /** The side padding of the settings frame in a settings area of `area` pixels (see `settingsGutter` in css.ts). */
 export function settingsGutter(rule: Rule, area: number): number {
   const gutter = Math.max(NATIVE.settingsGutter, rule.margin)
-  if (gutter === NATIVE.settingsGutter || rule.mode === "percent") return gutter
-  return Math.min(gutter, Math.max(NATIVE.settingsGutter, area / 2 - (NATIVE.settingsSidebar + NATIVE.settings) / 2))
+  const minimum = rule.mode === "percent" ? MIN_SETTINGS_WIDTH : NATIVE.settings
+  return Math.min(gutter, Math.max(NATIVE.settingsGutter, area / 2 - (NATIVE.settingsSidebar + minimum) / 2))
 }
 
 /** The settings content column, in a settings area of `area` pixels (the sidebar is part of the area). */
@@ -42,7 +42,7 @@ export function settingsColumn(rule: Rule | undefined, area: number): number {
   if (rule.mode === "unrestricted") return px(available)
   // A growing mode is never narrower than the app's own column (see `settingsWidth` in css.ts).
   if (rule.mode === "max") return px(Math.min(Math.max(Math.min(NATIVE.settings, available), rule.value), available))
-  if (rule.mode === "percent") return px(Math.min(share, available))
+  if (rule.mode === "percent") return px(Math.min(Math.max(MIN_SETTINGS_WIDTH, share), available))
   return px(Math.min(Math.max(NATIVE.settings, Math.min(share, NATIVE.adaptiveCap)), available))
 }
 
@@ -83,6 +83,8 @@ export type PreviewKey = "timeline" | "composer" | "settings" | "dialogs" | "hom
 /** One region as the preview draws it: all spans share the window's coordinates, so one scale draws them all. */
 export interface PreviewRow {
   readonly key: PreviewKey
+  /** The percentage rule has reached the settings content minimum. */
+  readonly atMinimum?: boolean
   /** The space the region is centred in. */
   readonly area: Span
   /** The app's own width for the region, centred in the same area. */
@@ -131,7 +133,8 @@ export function previewLayout(config: Config, width: number, panelOpen: boolean)
   // Below 1024px the app fits the page to the window (sidebar and column share the width) and Wide Mode changes nothing.
   const settingsShown = width >= SETTINGS_BREAKPOINT
   const settingsNative = group(settingsColumn(undefined, frame.width))
-  const settingsWide = group(settingsColumn(rule("settings"), frame.width))
+  const settingsRule = rule("settings")
+  const settingsWide = group(settingsColumn(settingsRule, frame.width))
 
   const dialogArea: Span = { left: 0, width }
   const homeShown = width >= 1024
@@ -146,6 +149,7 @@ export function previewLayout(config: Config, width: number, panelOpen: boolean)
       configured: settingsWide.content,
       aside: { kind: "sidebar", span: settingsWide.sidebar },
       shown: settingsShown,
+      atMinimum: settingsShown && settingsRule?.mode === "percent" && settingsWide.content.width === MIN_SETTINGS_WIDTH,
     },
     {
       key: "dialogs",

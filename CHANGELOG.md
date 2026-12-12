@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Percentage keeps at least 320 px beside the sidebar on settings and plugin pages, even with large margins.
+- Preview shows when Settings reaches that minimum and explains how to widen the column.
+
 ## 1.0.2 (7 December 2026)
 
 - A plugin page given its own rule in Per-plugin widths is now left out of the group rules. Switching such a page off,

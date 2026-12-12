@@ -13,7 +13,7 @@
 - One width rule per region, all following a global default until you change them: conversation, your messages, composer, code and tables, diffs, tool calls, reasoning, settings pages, the Extensions page, plugin pages, dialogs, and projects and sessions.
 - Modes: native, adaptive (the app's width, growing up to a share of the space), percentage, fixed maximum and unrestricted, with a side margin.
 - Widths follow the space the app leaves after sidebars and panels, never the window. There is no zoom, scaling or font change, and the app's narrow layouts, scrolling and keyboard navigation are untouched.
-- Adaptive, Fixed maximum and Unrestricted preserve Desktop’s usual column width when space is tight. Percentage honours your chosen share and margins even when that makes the column narrower.
+- Adaptive, Fixed maximum and Unrestricted preserve Desktop’s usual column width when space is tight. Percentage can make the column narrower. On settings and plugin pages, Wide Mode reduces the margins if needed to keep 320 px for the content beside the sidebar. Below a window width of 1024 px, Desktop controls the layout.
 - Conversation text follows the column. An optional limit on the length of a line of text (Readable text) keeps paragraphs and lists readable on very wide screens while code, tables and tool output keep the room they have.
 - Changes apply as you make them, with a preview drawn to scale of what your widths give at 1280, 1920, 2560 and 3440px: every region centred in the space the app gives it, the side panel and settings sidebar shown, and the app's own width drawn dashed beside the width you chose.
 - Off, or removed, it leaves nothing behind: the whole effect is one stylesheet that the app withdraws.
@@ -27,7 +27,7 @@ the same conversation uses the room ([capture](images/conversation-wide.png)).
 | --- | --- |
 | Native | Leaves the region at Desktop’s own width. |
 | Adaptive | Grows the column towards a share of the available space, up to the region’s limit. |
-| Percentage | Uses your chosen share, subject to side margins. |
+| Percentage | Uses your chosen share. Preview tells you when Settings reaches the 320 px minimum. |
 | Fixed maximum | Caps growth at a width in CSS pixels. |
 | Unrestricted | Uses the available width after side margins. |
 

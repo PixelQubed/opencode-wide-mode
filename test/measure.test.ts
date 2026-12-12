@@ -151,7 +151,7 @@ describe("preview arithmetic matches the generated CSS", () => {
 
   test("settings column: the preview equals the CSS for every mode and margin", () => {
     for (const mode of MODES.filter((m) => m !== "native")) {
-      for (const [value, margin] of [[80, 24], [400, 0], [1200, 100], [90, 400], [50, 300]] as const) {
+      for (const [value, margin] of [[80, 24], [400, 0], [1200, 100], [90, 400], [50, 300], [40, 300], [40, 400]] as const) {
         const config = configWith(mode, mode === "max" ? Math.max(320, value) : Math.min(100, Math.max(40, value)), margin)
         const rule = resolveRegion(config, "settings")
         const css = settingsExpressions(config)
@@ -165,6 +165,18 @@ describe("preview arithmetic matches the generated CSS", () => {
         }
       }
     }
+  })
+
+  test("percentage widths preserve a usable settings column even with large margins", () => {
+    for (const width of [1024, 1100, 1280, 1920, 3440]) {
+      for (const margin of [24, 300, 400]) {
+        const row = previewLayout(configWith("percent", 40, margin), width, false).find(row => row.key === "settings")!
+        expect(row.configured.width).toBeGreaterThanOrEqual(320)
+        expect(row.configured.width + NATIVE.settingsSidebar).toBeLessThanOrEqual(row.area.width)
+      }
+    }
+    expect(settingsColumn(resolveRegion(configWith("percent", 40, 300), "settings"), 1264)).toBe(320)
+    expect(settingsColumn(resolveRegion(configWith("percent", 80, 24), "settings"), 1904)).toBe(1205)
   })
 
   test("a growing mode never makes a settings column narrower than the app's own, whatever the margin", () => {
@@ -269,6 +281,18 @@ describe("previewLayout draws each region centred in the space the app gives it"
 })
 
 describe("previewLayout follows the app's breakpoints", () => {
+  test("the settings minimum hint follows the preview width and active rule", () => {
+    const config = configWith("percent", 40, 300)
+    const hint = (width: number, settings = config) =>
+      previewLayout(settings, width, false).find((row) => row.key === "settings")?.atMinimum
+    expect(hint(1280)).toBe(true)
+    expect(hint(3440)).toBe(false)
+    expect(hint(1024)).toBe(true)
+    expect(hint(1023)).toBe(false)
+    expect(hint(1280, { ...config, enabled: false })).toBe(false)
+    expect(hint(1280, configWith("adaptive", 40, 300))).toBe(false)
+  })
+
   test("settings and home are drawn only from the widths where Wide Mode changes them", () => {
     const shown = (width: number, key: string) => previewLayout(DEFAULT_CONFIG, width, false).find((r) => r.key === key)!.shown
     expect(shown(1023, "settings")).toBe(false)

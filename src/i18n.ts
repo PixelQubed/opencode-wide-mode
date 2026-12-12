@@ -30,6 +30,7 @@ const en = {
   "preview.timeline": "Conversation",
   "preview.composer": "Composer",
   "preview.settings": "Settings",
+  "preview.minimum": "Settings is at its {{px}} px minimum. Increase the percentage or reduce the side margins for more room.",
   "preview.dialogs": "Large dialog",
   "preview.home": "Home",
   "preview.native": "native {{px}}px",

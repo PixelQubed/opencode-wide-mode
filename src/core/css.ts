@@ -15,6 +15,7 @@ import {
   type Mode,
   type RegionId,
   type Rule,
+  MIN_SETTINGS_WIDTH,
   REGIONS,
   resolvePlugin,
   resolveRegion,
@@ -131,7 +132,7 @@ function settingsWidth(rule: Rule): string | undefined {
   if (mode === "unrestricted") return "none"
   if (mode === "max") return `max(min(${NATIVE.settings}px, 100% - ${NATIVE.settingsSidebar}px), ${value}px)`
   const share = `calc(${value}% - ${NATIVE.settingsSidebar}px)`
-  return mode === "percent" ? share : `max(${NATIVE.settings}px, min(${share}, ${NATIVE.adaptiveCap}px))`
+  return mode === "percent" ? `max(${MIN_SETTINGS_WIDTH}px, ${share})` : `max(${NATIVE.settings}px, min(${share}, ${NATIVE.adaptiveCap}px))`
 }
 
 /**
@@ -184,13 +185,14 @@ export const CARD_PROPERTY = "--wide-mode-card-min"
 /**
  * The side padding of the settings frame: the rule's margin, and at least the host's own 24px. In a growing mode the margin
  * gives way where it would leave the column less than the app's own: the frame keeps room for the sidebar and a 728px
- * column (half of it is 504px each side of the centre) before it keeps the margin. A percentage is the owner's explicit
- * share and keeps its margin. Percentages of padding are read against the same settings area as the host's own padding.
+ * column (half of it is 504px each side of the centre) before it keeps the margin. A percentage may narrow the column
+ * to the minimum settings width before its margins give way. Percentages of padding are read against the same settings area as the host's own padding.
  */
 function settingsGutter(rule: Rule): string {
   const gutter = Math.max(NATIVE.settingsGutter, rule.margin)
-  if (gutter === NATIVE.settingsGutter || rule.mode === "percent") return `${gutter}px`
-  const half = (NATIVE.settingsSidebar + NATIVE.settings) / 2
+  if (gutter === NATIVE.settingsGutter) return `${gutter}px`
+  const minimum = rule.mode === "percent" ? MIN_SETTINGS_WIDTH : NATIVE.settings
+  const half = (NATIVE.settingsSidebar + minimum) / 2
   return `min(${gutter}px, max(${NATIVE.settingsGutter}px, calc(50% - ${half}px)))`
 }
 

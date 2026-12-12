@@ -57,6 +57,9 @@ export const LIMITS = {
   cards: { min: 200, max: 600 },
 } as const
 
+/** Percentage mode can narrow a settings page, but keep space for its controls. */
+export const MIN_SETTINGS_WIDTH = LIMITS.max.min
+
 /**
  * A card is never narrower on a wide page than on the app's own page. A grid of cards with a 250px minimum has two columns
  * of about 358px in the app's 728px column, and on a wide page would pack in eight cards of 254px. 380px keeps them a

@@ -32,7 +32,8 @@ For manual installation or a local checkout, see the [user guide](https://github
   reads no conversation content and leaves your OpenCode configuration files alone.
 - **The Desktop plugin API is experimental.** A change to Desktop’s layout can stop a region widening.
 - **By default, only plugin pages that opt in are widened.** You can include all pages or override one by ID.
-- **Percentage can narrow a column.** Choose Adaptive to keep at least Desktop’s usual width where space allows.
+- **Percentage can narrow a column.** Settings and plugin pages keep at least 320 px for content. Preview shows
+  when that limit applies. Choose Adaptive to keep Desktop’s usual width where space allows.
 - **Linux checks covered the build and unit tests.** Desktop on Linux and macOS, versions other than 2.4.5,
   the light theme, keyboard-only use and screen readers remain unverified.
 
