@@ -451,6 +451,7 @@ function Preview(props: { ctx: Context; config: Accessor<Config> }) {
 
   const width = () => (choice() === "current" ? current() : Number(choice()))
   const rows = createMemo(() => previewLayout(props.config(), width(), panel()).filter((row) => row.shown))
+  const minimum = () => rows().find((row) => row.atMinimum)
   const label = (row: PreviewRow) => `${t(`preview.${row.key}`)}: ${row.configured.width}px, ${t("preview.native", { px: row.native.width })}`
 
   return (
@@ -495,6 +496,9 @@ function Preview(props: { ctx: Context; config: Accessor<Config> }) {
             )}
           </For>
         </ul>
+        <Show when={minimum()}>
+          {(row) => <p class="wm-note">{t("preview.minimum", { px: row().configured.width })}</p>}
+        </Show>
       </div>
     </ui.SettingsSection>
   )

@@ -2,7 +2,9 @@
 
 This is the reference. For a guide with screenshots and recipes, see [plugin-developers.md](plugin-developers.md).
 
-Wide Mode never widens a plugin's settings page by overriding container widths at random. A page is widened only when it has said that its layout copes with width. A page that says nothing keeps the app's own 728px column. Every plugin is treated the same: no plugin is named in Wide Mode.
+By default, a plugin page opts in to widening. A page without the attribute keeps Desktop’s own 728 px
+column unless the user selects **All plugin pages** or sets a [per-plugin rule](#choosing-a-plugin-by-identity).
+The same rules apply to every plugin.
 
 ## Opting in
 
@@ -44,7 +46,7 @@ Without Wide Mode the property is unset and the fallback applies. It is set only
 
 Only the two host elements that carry the width: `.settings-screen > .settings` gets `padding-inline` and `justify-content: center`, and `.settings-screen > .settings > .settings-content` gets `max-width`. Both rules are inside `@media (width >= 1024px)` and match only through `:has()` on the page's own tab panel (`[id$="-content-<your SettingsPage id>"]`) or on `[data-wide-mode]`.
 
-Except in Percentage mode, which is the owner's explicit share, the column is never narrower than the app's own (728px, less when the sidebar leaves less room): a fixed maximum below it is raised to it, and a side margin gives way where it would squeeze the column below it.
+Adaptive, Fixed maximum and Unrestricted keep the app’s own minimum width (728 px or the space left beside the sidebar, whichever is smaller). Percentage allows a narrower column. At window widths of 1024 px and above, the settings and plugin content column keeps at least 320 px. The frame reduces the requested side margins if necessary to fit the sidebar and that minimum.
 
 ## Choosing a plugin by identity
 
