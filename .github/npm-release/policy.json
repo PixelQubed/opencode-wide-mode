@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "enabled": false,
+  "enabled": true,
   "repository": "PixelQubed/opencode-wide-mode",
   "package": "@pixelqubed/opencode-wide-mode",
   "branch": "main",
   "permissions": {
-    "publish": false,
-    "distTag": false
+    "publish": true,
+    "distTag": true
   },
   "hosts": [
     {
@@ -37,7 +37,17 @@
         "src/core/host.ts",
         "src/contract.ts"
       ],
-      "workflow": "desktop-qualification.yml"
+      "workflow": "desktop-qualification.yml",
+      "accepted": {
+        "by": "PixelQubed",
+        "hosts": [
+          "2.4.4",
+          "2.5.1"
+        ],
+        "evidence": "docs/releases/desktop-1.1.0.md",
+        "evidenceSha256": "4b28a51ca20dc44f114a1ee6faeb29c6d077ee52437a38f27e50c00408878d5b",
+        "inputsSha256": "29e0c961aa052095f94f76242355c92a1d588e1a184aba70fafd9f90dd9b4c0d"
+      }
     }
   ],
   "baseline": {
