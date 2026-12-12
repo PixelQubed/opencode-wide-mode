@@ -42,7 +42,7 @@ render: () => (
 )
 ```
 
-That is the whole opt-in. It says: "my layout copes with more than 728px". A page without it keeps the app's column; Wide Mode never guesses.
+That is the whole opt-in. It says: "my layout copes with more than 728px". A page without it keeps the app’s column unless the user overrides the default scope.
 
 ### 2. Let the layout gain columns, not stretch
 
@@ -100,7 +100,7 @@ const columns = Math.max(1, Math.floor((grid.clientWidth + gap) / (min + gap)))
 ## What Wide Mode does, exactly
 
 - It acts only on windows 1024px wide or more. Below that the app fits the page to the window itself and Wide Mode changes nothing.
-- It never makes a column narrower than the app's own in the same space.
+- Growing modes preserve the app’s usual width. Percentage can produce a narrower column.
 - It changes two host elements on a page that opted in: the settings area's side padding and centring, and the content column's `max-width`. It does not touch your elements, font sizes, zoom or any inline style.
 - It adds nothing to your page. Nothing remains when Wide Mode is off or removed.
 

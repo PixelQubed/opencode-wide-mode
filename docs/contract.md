@@ -2,7 +2,9 @@
 
 This is the reference. For a guide with screenshots and recipes, see [plugin-developers.md](plugin-developers.md).
 
-Wide Mode never widens a plugin's settings page by overriding container widths at random. A page is widened only when it has said that its layout copes with width. A page that says nothing keeps the app's own 728px column. Every plugin is treated the same: no plugin is named in Wide Mode.
+By default, a plugin page opts in to widening. A page without the attribute keeps Desktop’s own 728 px
+column unless the user selects **All plugin pages** or sets a [per-plugin rule](#choosing-a-plugin-by-identity).
+The same rules apply to every plugin.
 
 ## Opting in
 

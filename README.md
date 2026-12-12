@@ -5,16 +5,15 @@
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-3B3350?style=flat-square)](https://github.com/PixelQubed/opencode-wide-mode/blob/main/LICENSE)
 [![Buy me a brew](https://img.shields.io/badge/Buy%20me%20a%20brew-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/pixelqubed)
 
-A layout enhancement for **OpenCode V2 Desktop** (2.4.4 or later; tested on 2.4.5). It lets the conversation, composer,
-code and tool output, settings pages, plugin pages, dialogs and the project view use the screen you have, instead of a
-fixed 744px column. It keeps OpenCode's own look; it is not a theme.
+Wide Mode gives conversations, code and settings more room in **OpenCode V2 Desktop 2.4.4 or later**.
+Open **Settings → Wide Mode** to adjust widths and preview the result. Desktop testing covered 2.4.5 on Windows 11.
 
-- **A width for each region**, all following one default until you change them.
-- **Five modes:** native, adaptive, percentage, fixed maximum and unrestricted, with a side margin.
-- **Never narrower than OpenCode:** widths follow the space left after sidebars and panels.
-- **Readable text, if you want it:** limit the length of a line of text while code and tables keep their room.
-- **Live preview**, drawn to scale at 1280, 1920, 2560 and 3440px.
-- **Nothing left behind:** one stylesheet, with no zoom or font changes.
+- **Set a default width** and override it for the conversation, composer, tool output, settings, dialogs or project view.
+- **Choose a width mode** from Native, Adaptive, Percentage, Fixed maximum and Unrestricted.
+- **Preview your layout** at 1280, 1920, 2560 and 3440 px with the side panel open or closed.
+- **Keep paragraphs readable** while code, tables and diffs use the full column.
+- **Set widths for individual plugin pages** and adjust card sizes in grids that support them.
+- **Toggle Wide Mode** from the command palette to compare layouts without changing fonts or zoom.
 
 ![The same conversation in a 2560px window: a 744px column without Wide Mode, and a much wider column with it](https://raw.githubusercontent.com/PixelQubed/opencode-wide-mode/main/docs/images/hero-before-after.png)
 
@@ -24,17 +23,21 @@ fixed 744px column. It keeps OpenCode's own look; it is not a theme.
 opencode plugin add @pixelqubed/opencode-wide-mode
 ```
 
-Restart OpenCode Desktop, then open **Settings → Wide Mode**. To edit the configuration yourself or try a checkout, see
-[Using Wide Mode](https://github.com/PixelQubed/opencode-wide-mode/blob/main/docs/guide.md#installing-by-hand).
+Restart Desktop and open **Settings → Wide Mode**. Adjust **Default width** and watch the preview update.
+For manual installation or a local checkout, see the [user guide](https://github.com/PixelQubed/opencode-wide-mode/blob/main/docs/guide.md).
 
 ## Compatibility and limits
 
-- **Tested on OpenCode Desktop 2.4.5 on Windows.** On Linux it is only built and unit-tested; macOS is untested.
-- **The Desktop plugin API it uses is experimental**, so a later OpenCode release can need a later Wide Mode.
-- **Other plugins' pages are widened only if they ask**, by saying they cope with width.
-- **Not verified:** the light theme, and keyboard-only or screen-reader use of the settings page.
+- **Wide Mode applies a stylesheet** and saves preferences in Desktop’s global store. It makes no network requests,
+  reads no conversation content and leaves your OpenCode configuration files alone.
+- **The Desktop plugin API is experimental.** A change to Desktop’s layout can stop a region widening.
+- **By default, only plugin pages that opt in are widened.** You can include all pages or override one by ID.
+- **Percentage can narrow a column.** Choose Adaptive to keep at least Desktop’s usual width where space allows.
+- **Linux checks covered the build and unit tests.** Desktop on Linux and macOS, versions other than 2.4.5,
+  the light theme, keyboard-only use and screen readers remain unverified.
 
-Details: [what has and has not been checked](https://github.com/PixelQubed/opencode-wide-mode/blob/main/docs/qualification.md).
+See the [test results](https://github.com/PixelQubed/opencode-wide-mode/blob/main/docs/qualification.md)
+and [security and vulnerability reporting guide](https://github.com/PixelQubed/opencode-wide-mode/blob/main/SECURITY.md).
 
 ## Documentation
 
