@@ -1,6 +1,25 @@
 # Using Wide Mode
 
-## Set your first width
+## Terminal
+
+Run `/wide-mode` on Home. Configurator opens **Home Composer Width** when available.
+Otherwise the same command opens Wide Mode’s own settings. Both interfaces save immediately to the
+terminal’s `terminal-home` preferences. Changes leave Desktop and session layout alone.
+
+| Mode | Home composer |
+| --- | --- |
+| Native | Keep OpenCode’s 75-column cap |
+| Adaptive | Use 80% of the available width between the native cap and your target |
+| Percentage | Set 40–100%, with at least 40 columns where possible |
+| Fixed Maximum | Set a cap of 75–1,000 columns |
+| Unrestricted | Use the available interior |
+
+The adaptive target also accepts 75–1,000 columns. The effective width follows the available space.
+Resizing keeps your saved numbers. In Configurator press R to reset one value or Shift+R to reset the
+section. In the standalone menu choose **Reset One Value** or **Restore Defaults**. On unrecognised
+OpenCode versions the composer keeps its original layout.
+
+## Set your first Desktop width
 
 1. Open **Settings → Wide Mode** or run **Open Wide Mode settings** from the command palette.
 2. Under **Default width**, start with **Adaptive**. The defaults are 80% and a 24 px side margin.
