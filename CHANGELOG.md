@@ -1,6 +1,23 @@
 # Changelog
 
-## Unreleased
+## 1.2.1 — 13 December 2026
+
+**Native TUI support is now documented alongside Desktop.** The README now shows how an 80% setting translates into columns. The guide lists the supported terminal versions and explains how to check the Home prompt after installation.
+
+This documentation patch keeps the runtime from 1.2.0 unchanged.
+
+## 1.2.0 — 13 December 2026
+
+### Custom Home prompt widths in the OpenCode terminal
+
+Wide Mode now gives the Home composer more room in the TUI. Run `/wide-mode` to choose how much of the terminal the prompt should use.
+
+- Choose Native, Adaptive, Percentage, Fixed Maximum or Unrestricted. Enter a custom percentage or a limit in columns.
+- See the effective width as you resize. Your saved target stays in place when the window gets smaller.
+- Change or reset values in Configurator or in Wide Mode’s standalone controls. Changes take effect immediately.
+- The terminal adjustment applies to Home on OpenCode 2.4.4, 2.4.5 and 2.5.1. Other versions keep the native layout. Sessions, sidebars and Desktop preferences stay unchanged.
+
+## 1.1.0 — 12 December 2026
 
 - Percentage keeps at least 320 px beside the sidebar on settings and plugin pages, even with large margins.
 - Preview shows when Settings reaches that minimum and explains how to widen the column.

@@ -2,6 +2,9 @@
 
 ## Terminal
 
+Wide Mode 1.2.0 introduced Home composer controls for OpenCode TUI 2.4.4, 2.4.5 and 2.5.1.
+These versions were tested on Windows. You can use the terminal without Desktop.
+
 Run `/wide-mode` on Home. Configurator opens **Home Composer Width** when available.
 Otherwise the same command opens Wide Mode’s own settings. Both interfaces save immediately to the
 terminal’s `terminal-home` preferences. Changes leave Desktop and session layout alone.
@@ -27,7 +30,7 @@ OpenCode versions the composer keeps its original layout.
 4. If you want shorter paragraphs, turn on **Readable text**. It starts at 90 characters per line.
 5. Run **Toggle Wide Mode** to compare the live layout with Desktop’s original layout. Your preferences are retained.
 
-## What it does
+## Desktop layout
 
 - One width rule per region, all following a global default until you change them: conversation, your messages, composer, code and tables, diffs, tool calls, reasoning, settings pages, the Extensions page, plugin pages, dialogs, and projects and sessions.
 - Modes: native, adaptive (the app's width, growing up to a share of the space), percentage, fixed maximum and unrestricted, with a side margin.
@@ -77,5 +80,6 @@ Keep other entries. A minimal example looks like this.
 { "plugins": ["@pixelqubed/opencode-wide-mode"] }
 ```
 
-Then restart OpenCode Desktop and open Settings › Wide Mode. To try a checkout instead, use a `file:///` entry that
-points at the folder.
+Restart OpenCode. In the terminal, run `/wide-mode` on Home, set **Percentage** to 80 and check
+the resulting column count. Choose **Native** to restore the original Home layout. On Desktop,
+open **Settings → Wide Mode**. To try a checkout instead, use a `file:///` entry that points at the folder.
