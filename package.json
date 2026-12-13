@@ -16,6 +16,7 @@
   "exports": {
     ".": "./src/server.ts",
     "./gui-experimental": "./dist/gui-experimental.cjs",
+    "./tui": "./src/tui.ts",
     "./package.json": "./package.json"
   },
   "files": [
